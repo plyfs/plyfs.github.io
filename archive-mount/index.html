@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-Extraction Archive &amp; Disk Image Mount (Windows / Linux) — PlyFS</title>
+  <meta name="description" content="Mount ZIP, TAR, ISO9660, UDF, WIM, SquashFS, DMG, QCOW2, VHD, VHDX and optional DwarFS archives on demand without unpacking gigabytes to disk.">
+  <meta name="keywords" content="archive mount, mount iso, mount dmg, mount qcow2, mount squashfs, 压缩包挂载, plyfs">
+  <style>
+    :root { --bg:#0d1117; --surface:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; line-height:1.6; }
+    .wrap { max-width:920px; margin:0 auto; padding:36px 20px; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; margin-bottom:18px; }
+    pre, code { font-family:ui-monospace,"Cascadia Code",Consolas,monospace; }
+    pre { background:#0b0f14; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; color:#a5d6ff; }
+    .btn { display:inline-block; padding:9px 16px; border-radius:8px; background:#1f6feb; color:#fff; font-weight:600; margin-right:10px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="https://plyfs.github.io/">← PlyFS Home</a> · <a href="https://github.com/plyfs/plyfs">GitHub (`plyfs/plyfs`)</a></p>
+    <h1>Mount Archives &amp; Chained Disk Images Without Extracting</h1>
+    <p style="color:var(--muted);">Read gigabyte containers, partitions, and compressed filesystems directly over Windows ProjFS or Linux FUSE3 with automatic COW overlay layers.</p>
+    <div class="card">
+      <h2>Zero Temp-Disk Explosion</h2>
+      <p>Cascade through <code>HTTP Range -&gt; QCOW2/DMG/VHDX -&gt; GPT/MBR -&gt; APFS/Ext4/EROFS/ISO/SquashFS/ZIP/TAR</code> on demand — hardened by 20,000,000 Clang libFuzzer mutations.</p>
+      <pre><code>plyfs inspect https://example.com/firmware.qcow2 --allow-remote
+plyfs mount firmware.qcow2#part=1 /tmp/plyfs-mnt          # Linux FUSE3
+plyfs mount firmware.qcow2#part=1 C:\mnt\fw --direct      # Windows ProjFS</code></pre>
+      <a class="btn" href="https://plyfs.github.io/#install">Quick Install</a>
+      <a href="https://github.com/plyfs/plyfs-backends">Browse All 25+ MIT Engines</a>
+    </div>
+  </main>
+</body>
+</html>
