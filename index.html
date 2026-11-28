@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlyFS — Mount 28+ Disk Images, Archives &amp; Filesystems Zero-Extract</title>
+  <meta name="description" content="Pure-MIT cross-platform VFS abstraction layer, unified plyfs CLI, and 28+ zero-extraction filesystem and disk-image engines for Windows, Linux, and macOS.">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --amber: #d29922;
+      --purple: #a371f7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top center, #162235 0%, var(--bg) 48%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 23, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; gap: 16px;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid rgba(63, 185, 80, 0.45); color: var(--green);
+      background: rgba(63, 185, 80, 0.12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .hero h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); margin: 0 0 14px; letter-spacing: -0.02em; }
+    .hero p.lead { max-width: 760px; margin: 0 auto 26px; font-size: 1.12rem; color: var(--muted); }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px;
+      font-weight: 600; font-size: 0.95rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
+    .btn.primary:hover { background: #388bfd; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .demo-frame {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; max-width: 820px; margin: 0 auto; box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+    }
+    .demo-frame img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    section { padding: 38px 0; }
+    h2 { font-size: 1.55rem; margin: 0 0 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.88rem;
+    }
+    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(88,166,255,0.12); }
+    .cmd-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; overflow-x: auto;
+    }
+    .cmd-box code { color: #a5d6ff; font-size: 0.93rem; white-space: nowrap; }
+    .copy-btn {
+      flex-shrink: 0; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .pill {
+      display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px;
+      border-radius: 999px; margin-bottom: 10px;
+    }
+    .pill.mit { background: rgba(63,185,80,0.14); color: var(--green); border: 1px solid rgba(63,185,80,0.4); }
+    .pill.gpl { background: rgba(210,153,34,0.14); color: var(--amber); border: 1px solid rgba(210,153,34,0.4); }
+    .pill.pro { background: rgba(163,113,247,0.14); color: var(--purple); border: 1px solid rgba(163,113,247,0.4); }
+    .muted { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    pre {
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; overflow-x: auto; color: #d2e6ff; font-size: 0.9rem; margin: 0;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 42px; color: var(--muted); font-size: 0.9rem;
+    }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <span>PlyFS</span>
+        <span class="badge">v0.1.0 · Pure MIT Core</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#install"><span data-en>Install</span><span data-zh>安装</span></a>
+        <a href="#editions"><span data-en>Editions</span><span data-zh>版本边界</span></a>
+        <a href="#formats"><span data-en>28+ Engines</span><span data-zh>28+ 引擎</span></a>
+        <a href="https://github.com/plyfs/plyfs/releases"><span data-en>Releases</span><span data-zh>下载</span></a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>
+        <span data-en>Mount 28+ Disk Images &amp; Filesystems Without Extracting</span>
+        <span data-zh>免解压直挂 28+ 磁盘镜像与跨平台文件系统</span>
+      </h1>
+      <p class="lead">
+        <span data-en>Unified <code>plyfs</code> CLI + pure-MIT portable C++17 VFS SDK across Windows (ProjFS), Linux (FUSE3), and macOS — 20M Clang libFuzzer hardened, chained containers out of the box, zero GPL submodules.</span>
+        <span data-zh>统一 <code>plyfs</code> CLI + 纯 MIT 跨平台 C++17 VFS 抽象层，覆盖 Windows (ProjFS)、Linux (FUSE3) 与 macOS —— 2,000 万次 Clang libFuzzer 扫雷验证，多层镜像开箱级联穿透，零 GPL 子模块污染。</span>
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#install"><span data-en>Quick Install</span><span data-zh>一键安装</span></a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases"><span data-en>Download v0.1.0</span><span data-zh>下载 v0.1.0</span></a>
+        <a class="btn" href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/discussions"><span data-en>Roadmap Vote</span><span data-zh>路线投票</span></a>
+      </div>
+      <div class="demo-frame">
+        <img src="assets/demo-wave1.gif" alt="PlyFS Wave-1 Demo: inspect QCOW2 -> GPT -> ISO9660 and Windows ProjFS preflight">
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>
+        <span data-en>Quick Install (10 Seconds)</span>
+        <span data-zh>10 秒快速安装</span>
+      </h2>
+      <div class="card">
+        <div class="tabs" id="installTabs">
+          <button class="tab active" type="button" data-cmd="irm https://plyfs.github.io/install.ps1 | iex">Windows (PowerShell)</button>
+          <button class="tab" type="button" data-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux (FUSE3)</button>
+          <button class="tab" type="button" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket && scoop install plyfs">Windows (Scoop)</button>
+          <button class="tab" type="button" data-cmd="sudo apt install ./plyfs_0.1.0_amd64.deb">Ubuntu / Debian (.deb)</button>
+          <button class="tab" type="button" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build">macOS / From Source</button>
+        </div>
+        <div class="cmd-box">
+          <code id="installCmd">irm https://plyfs.github.io/install.ps1 | iex</code>
+          <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+        </div>
+        <p class="muted" style="margin: 12px 0 0; font-size: 0.88rem;">
+          <span data-en>Both installers verify SHA-256 checksums before unpacking. On Windows, optional Explorer context menu (<code>-RegisterShell</code>) and copyleft plugins (<code>-WithGplPlugins</code>) are opt-in. Run <code>plyfs doctor</code> to check Windows ProjFS status.</span>
+          <span data-zh>一键脚本强制校验 SHA-256 校验和；Windows 版可选传入 <code>-RegisterShell</code>（右键菜单）或 <code>-WithGplPlugins</code>（单独拉取开源 GPL/LGPL 插件包）。安装后运行 <code>plyfs doctor</code> 即可检查 Windows ProjFS 状态。</span>
+        </p>
+      </div>
+    </section>
+
+    <section id="editions">
+      <h2>
+        <span data-en>Clean Open-Core License Boundaries</span>
+        <span data-zh>清晰的开源许可证边界</span>
+      </h2>
+      <div class="grid-3">
+        <div class="card">
+          <span class="pill mit">MIT · Permissive</span>
+          <h3 style="margin-top:0;"><code>plyfs</code> Open Source (MIT)</h3>
+          <p class="muted">
+            <span data-en>Core VFS SDK, unified <code>plyfs</code> CLI, Windows ProjFS / Linux FUSE3, and 25+ MIT engines in <a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>. Safe for commercial embedding with zero copyleft code.</span>
+            <span data-zh>纯 MIT VFS 抽象层、统一 CLI、Windows ProjFS / Linux FUSE3 与 25+ 纯 MIT 解析引擎（<a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>），商用嵌入零 GPL 传染顾虑。</span>
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill gpl">GPLv3 / GPLv2+ / LGPLv3</span>
+          <h3 style="margin-top:0;"><code>plyfs</code> Full Edition</h3>
+          <p class="muted">
+            <span data-en>Optional plugins isolated in <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a> (WinFsp, Dokany 2, DwarFS, <code>ntfs-3g</code>, <code>fuse2fs</code>) and assembled only in explicit <code>-full-gpl</code> Releases.</span>
+            <span data-zh>将 WinFsp、Dokany 2、DwarFS、<code>ntfs-3g</code>、<code>fuse2fs</code> 完全物理隔离至独立仓，仅在明确标注 GPLv3 的全能发行包中按需拼装，主仓无子模块污染。</span>
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill pro">Wave-3 · Desktop &amp; Pro</span>
+          <h3 style="margin-top:0;"><code>PlyFS Official</code> (Free / Pro)</h3>
+          <p class="muted">
+            <span data-en>Upcoming signed Desktop GUI + enhanced Pro CLI with closed-source <code>arcfmt</code> solid-archive acceleration (7z/RAR5 random read) and compliant Dokany 2 drive-letter mounting.</span>
+            <span data-zh>后续官网推出的签名桌面 GUI + 增强 Pro CLI 协同套件：无 GPL 依赖、按 License 解锁 <code>arcfmt</code> 大固实包随机读与合规 Dokany 2 盘符挂载。</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats">
+      <h2>
+        <span data-en>Highlights &amp; 14 KB Compound Image Playground</span>
+        <span data-zh>核心能力与 14 KB 复合镜像体验</span>
+      </h2>
+      <div class="card" style="margin-bottom: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Category</span><span data-zh>类别</span></th>
+              <th><span data-en>Supported Targets (Chained Zero-Extract)</span><span data-zh>支持格式（免解压级联解析）</span></th>
+              <th><span data-en>Verification</span><span data-zh>验证基线</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>Containers</span><span data-zh>容器与分区</span></td>
+              <td>QCOW2, VHD, VHDX, UDIF DMG, GPT / MBR, Android Sparse &amp; <code>super</code>, HTTP/HTTPS Range, LUKS2 / BitLocker / VeraCrypt (beta/exp)</td>
+              <td><span data-en>1M Clang 19 libFuzzer + ASan/UBSan per container parser</span><span data-zh>每个容器解析器 100 万次 Clang libFuzzer</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Filesystems (MIT)</span><span data-zh>文件系统 (MIT)</span></td>
+              <td>Apple APFS, Linux Ext2/3/4-ro, EROFS, F2FS, Btrfs, XFS, exFAT, FAT32/16, ISO 9660/Joliet, UDF, Windows WIM, Electron ASAR, SquashFS, Git Pack</td>
+              <td><span data-en>20M total fuzz runs · 0 crashes / 0 UB · RejectEscape symlinks</span><span data-zh>累计 2,000 万次 Fuzz · 0 崩溃/UB</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Optional GPL Plugins</span><span data-zh>可选 GPL 插件</span></td>
+              <td>DwarFS (<code>.dwarfs</code>), NTFS r/w (<code>ntfs-3g</code>), Ext4 r/w (<code>fuse2fs</code>), WinFsp, Dokany 2</td>
+              <td><span data-en>Physically isolated DLL plugins</span><span data-zh>独立插件目录与声明清单</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <p style="margin-top:0;">
+          <span data-en>Try our 14 KB bundled sample (<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>: <code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>):</span>
+          <span data-zh>用仓内仅 14 KB 的复合示例镜像（<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>：<code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>）两行命令直穿挂载：</span>
+        </p>
+        <pre><code>plyfs inspect demo-qcow2-iso.qcow2                        # Windows / Linux (zero driver needed)
+plyfs mount demo-qcow2-iso.qcow2#part=1 C:\mnt\demo --direct   # Windows ProjFS
+plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt         # Linux FUSE3</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>PlyFS Contributors · MIT License (Core &amp; Backends)</div>
+        <div>
+          <a href="https://github.com/plyfs/plyfs">plyfs</a> ·
+          <a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a> ·
+          <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a> ·
+          <a href="https://github.com/plyfs/.github">Org Profile</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('#installTabs .tab');
+      var cmdEl = document.getElementById('installCmd');
+      var copyBtn = document.getElementById('copyBtn');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.classList.remove('active'); });
+          tab.classList.add('active');
+          cmdEl.textContent = tab.getAttribute('data-cmd');
+        });
+      });
+      copyBtn.addEventListener('click', function () {
+        var text = cmdEl.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+          });
+        }
+      });
+      var langBtn = document.getElementById('langBtn');
+      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
+        document.body.classList.add('zh');
+      }
+      langBtn.addEventListener('click', function () {
+        document.body.classList.toggle('zh');
+      });
+    })();
+  </script>
+</body>
+</html>
