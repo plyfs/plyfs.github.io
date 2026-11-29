@@ -126,7 +126,7 @@
     <div class="wrap nav">
       <div class="brand">
         <span>PlyFS</span>
-        <span class="badge">v0.1.0 · Pure MIT Core</span>
+        <span class="badge">v0.1.1 · Pure MIT Core</span>
       </div>
       <nav class="nav-links">
         <a href="#install"><span data-en>Install</span><span data-zh>安装</span></a>
@@ -151,7 +151,7 @@
       </p>
       <div class="cta-row">
         <a class="btn primary" href="#install"><span data-en>Quick Install</span><span data-zh>一键安装</span></a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases"><span data-en>Download v0.1.0</span><span data-zh>下载 v0.1.0</span></a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases"><span data-en>Download v0.1.1</span><span data-zh>下载 v0.1.1</span></a>
         <a class="btn" href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>
         <a class="btn" href="https://github.com/plyfs/plyfs/discussions"><span data-en>Roadmap Vote</span><span data-zh>路线投票</span></a>
       </div>
@@ -170,7 +170,9 @@
           <button class="tab active" type="button" data-cmd="irm https://plyfs.github.io/install.ps1 | iex">Windows (PowerShell)</button>
           <button class="tab" type="button" data-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux (FUSE3)</button>
           <button class="tab" type="button" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket && scoop install plyfs">Windows (Scoop)</button>
-          <button class="tab" type="button" data-cmd="sudo apt install ./plyfs_0.1.0_amd64.deb">Ubuntu / Debian (.deb)</button>
+          <button class="tab" type="button" data-cmd="sudo apt install ./plyfs_0.1.1_amd64.deb">Ubuntu / Debian (.deb)</button>
+          <button class="tab" type="button" data-cmd="sudo dnf install ./plyfs-0.1.1-1.x86_64.rpm">RHEL / Fedora (.rpm)</button>
+          <button class="tab" type="button" data-cmd="sudo apk add --allow-untrusted ./plyfs-0.1.1-x86_64.apk">Alpine (.apk)</button>
           <button class="tab" type="button" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build">macOS / From Source</button>
         </div>
         <div class="cmd-box">
