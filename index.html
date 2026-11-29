@@ -260,7 +260,7 @@
           <span data-en>Try our 14 KB bundled sample (<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>: <code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>):</span>
           <span data-zh>用仓内仅 14 KB 的复合示例镜像（<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>：<code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>）两行命令直穿挂载：</span>
         </p>
-        <pre><code>plyfs inspect demo-qcow2-iso.qcow2                        # Windows / Linux (zero driver needed)
+        <pre><code>plyfs inspect demo-qcow2-iso.qcow2                        # Windows (zero driver needed)
 plyfs mount demo-qcow2-iso.qcow2#part=1 C:\mnt\demo --direct   # Windows ProjFS
 plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt         # Linux FUSE3</code></pre>
       </div>

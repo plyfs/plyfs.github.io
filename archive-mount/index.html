@@ -26,9 +26,9 @@
     <div class="card">
       <h2>Zero Temp-Disk Explosion</h2>
       <p>Cascade through <code>HTTP Range -&gt; QCOW2/DMG/VHDX -&gt; GPT/MBR -&gt; APFS/Ext4/EROFS/ISO/SquashFS/ZIP/TAR</code> on demand — hardened by 20,000,000 Clang libFuzzer mutations.</p>
-      <pre><code>plyfs inspect https://example.com/firmware.qcow2 --allow-remote
-plyfs mount firmware.qcow2#part=1 /tmp/plyfs-mnt          # Linux FUSE3
-plyfs mount firmware.qcow2#part=1 C:\mnt\fw --direct      # Windows ProjFS</code></pre>
+      <pre><code>plyfs inspect https://example.com/firmware.qcow2 --allow-remote   # Windows
+plyfs mount firmware.qcow2#part=1 /tmp/plyfs-mnt                  # Linux FUSE3
+plyfs mount firmware.qcow2#part=1 C:\mnt\fw --direct              # Windows ProjFS</code></pre>
       <a class="btn" href="https://plyfs.github.io/#install">Quick Install</a>
       <a href="https://github.com/plyfs/plyfs-backends">Browse All 25+ MIT Engines</a>
     </div>
