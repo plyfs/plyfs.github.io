@@ -6,6 +6,13 @@
   <title>PlyFS SSHFS — Driverless Modern SFTP Mounting on Windows (Coming in v0.2.1)</title>
   <meta name="description" content="Coming in PlyFS v0.2.1: mount sftp://user@host/path on Windows without kernel drivers via ProjFS, powered by modern libssh2 and local caching.">
   <meta name="keywords" content="sshfs-win alternative, windows sshfs, sftp mount windows, projfs sftp, open-ssh 9.2 sshfs, plyfs">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://plyfs.github.io/sshfs/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://plyfs.github.io/sshfs/">
+  <meta property="og:title" content="PlyFS SSHFS — Driverless Modern SFTP Mounting on Windows (Coming in v0.2.1)">
+  <meta property="og:description" content="Coming in PlyFS v0.2.1: mount sftp://user@host/path on Windows without kernel drivers via ProjFS, powered by modern libssh2 and local caching.">
+  <meta name="twitter:card" content="summary">
   <style>
     :root {
       --bg: #0d1117;
@@ -171,11 +178,11 @@ plyfs-sshfs user@host:/var/www ./mnt</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/discussions">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/discussions/3">
           <span data-en>Vote &amp; Subscribe for v0.2.1</span>
           <span data-zh>到 GitHub Discussions 投票并订阅 v0.2.1</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases">
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">
           <span data-en>Try Local Engine in v0.2.0</span>
           <span data-zh>先下载 v0.2.0 体验本地挂载引擎</span>
         </a>
@@ -278,22 +285,67 @@ plyfs-sshfs user@host:/var/www ./mnt</code></pre>
 
   <script>
     (function () {
-      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
-        document.body.classList.add('zh');
-      }
       var langBtn = document.getElementById('langBtn');
-      langBtn.addEventListener('click', function () {
-        document.body.classList.toggle('zh');
-      });
+      function applyLang(isZh) {
+        document.body.classList.toggle('zh', isZh);
+        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        if (langBtn) {
+          langBtn.textContent = isZh ? 'English' : '中文';
+        }
+      }
+      var savedLang = null;
+      try {
+        savedLang = localStorage.getItem('plyfs_lang');
+      } catch (e) {}
+      var initialZh = savedLang
+        ? savedLang === 'zh'
+        : !!(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
+      applyLang(initialZh);
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          var nextZh = !document.body.classList.contains('zh');
+          applyLang(nextZh);
+          try {
+            localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en');
+          } catch (e) {}
+        });
+      }
+      function fallbackCopy(text, btn) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand('copy')) {
+            btn.textContent = 'Copied!';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          }
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
       document.querySelectorAll('[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var box = btn.closest('.cmd-box');
-          var text = box ? box.querySelector('pre, code').textContent.trim() : '';
-          if (text && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              btn.textContent = 'Copied!';
-              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-            });
+          var el = box ? box.querySelector('pre, code') : null;
+          var text = el ? el.textContent.trim() : '';
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              navigator.clipboard.writeText(text).then(function () {
+                btn.textContent = 'Copied!';
+                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+              }, function () {
+                fallbackCopy(text, btn);
+              });
+            } catch (e) {
+              fallbackCopy(text, btn);
+            }
+          } else {
+            fallbackCopy(text, btn);
           }
         });
       });

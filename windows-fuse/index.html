@@ -3,40 +3,425 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Windows FUSE Alternative &amp; Multi-FS Virtual Mounting — PlyFS (ProjFS / WinFsp / Dokany)</title>
-  <meta name="description" content="Mount Linux Ext4, APFS, EROFS, Btrfs, XFS, SquashFS, DMG, QCOW2 and archives on Windows Explorer via ProjFS (pure MIT, driverless enable), WinFsp, or Dokany 2.">
-  <meta name="keywords" content="windows fuse, projfs, winfsp, dokany, mount ext4 on windows, mount apfs on windows, plyfs">
+  <title>PlyFS Windows FUSE — Dokany 2, ProjFS &amp; WinFsp Under One MIT PosixFsOps SDK</title>
+  <meta name="description" content="Unified Windows FUSE (Dokany 2, driverless ProjFS, WinFsp) and Linux FUSE3 / macOS C++17 &amp; C11 VFS SDK. Write one PosixFsOps engine and mount 28+ filesystems with clean MIT/GPL isolation.">
+  <meta name="keywords" content="windows fuse, dokany 2, projfs, winfsp, posixfsops, cross-platform vfs sdk, mount ext4 windows, mount apfs windows, plyfs">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://plyfs.github.io/windows-fuse/">
+  <meta property="og:title" content="PlyFS Windows FUSE — Dokany 2, ProjFS &amp; WinFsp Under One MIT PosixFsOps SDK">
+  <meta property="og:description" content="Write one PosixFsOps C++17 / C11 VFS backend and deploy across Windows (Dokany 2, ProjFS, WinFsp), Linux FUSE3, and macOS SDK with clean MIT/GPL license boundaries.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://plyfs.github.io/windows-fuse/">
+  <meta name="twitter:card" content="summary">
   <style>
-    :root { --bg:#0d1117; --surface:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; line-height:1.6; }
-    .wrap { max-width:920px; margin:0 auto; padding:36px 20px; }
-    a { color:var(--accent); text-decoration:none; }
-    a:hover { text-decoration:underline; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; margin-bottom:18px; }
-    pre, code { font-family:ui-monospace,"Cascadia Code",Consolas,monospace; }
-    pre { background:#0b0f14; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; color:#a5d6ff; }
-    .btn { display:inline-block; padding:9px 16px; border-radius:8px; background:#1f6feb; color:#fff; font-weight:600; margin-right:10px; }
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --link: #58a6ff;
+      --green: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .prose { max-width: 68ch; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 58px; gap: 16px; padding: 8px 0; flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand a { color: var(--text); }
+    .status-tag {
+      font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 4px;
+      border: 1px solid rgba(88, 166, 255, 0.45); color: var(--accent);
+      background: rgba(88, 166, 255, 0.12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem); line-height: 1.2;
+      margin: 14px 0 12px; letter-spacing: -0.02em; color: var(--text);
+    }
+    .hero p.lead {
+      max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
+    }
+    .cmd-stack { display: grid; gap: 10px; max-width: 820px; margin-bottom: 22px; }
+    .cmd-box {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto;
+    }
+    .cmd-box pre {
+      margin: 0; color: #c9d1d9; font-size: 0.9rem; line-height: 1.55; white-space: pre;
+    }
+    .copy-btn {
+      flex-shrink: 0; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px;
+      cursor: pointer; font-size: 0.8rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block; padding: 9px 16px; border-radius: 6px;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: #1f6feb; border-color: #388bfd; color: #ffffff; }
+    .btn.primary:hover { background: #388bfd; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 1.4rem; margin: 0 0 14px; color: var(--text); }
+    h3 { font-size: 1.08rem; margin: 0 0 10px; color: var(--text); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px; margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .accent-cell { color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    .notice {
+      border-left: 3px solid var(--accent); background: var(--surface);
+      padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <p><a href="https://plyfs.github.io/">← PlyFS Home</a> | <a href="../gaming/">Gaming</a> | <a href="../android/">Android ROM</a> | <a href="../sshfs/">SSHFS</a> | <a href="../agents/">AI Agents</a> | <a href="https://github.com/plyfs/plyfs">GitHub</a></p>
-    <h1>Windows FUSE &amp; Multi-FS Virtual Filesystem (`ProjFS` + `WinFsp` + `Dokany 2`)</h1>
-    <p style="color:var(--muted);">Mount Apple APFS/DMG, Linux Ext2/Ext4/EROFS/Btrfs/XFS, QCOW2/VHDX, WIM, ISO9660 and archives directly on Windows without extracting files to temp storage.</p>
-    <div class="card">
-      <h2>3 Windows Mount Frontends Under One MIT Core</h2>
-      <ul>
-        <li><strong>Dokany 2 (LGPLv3, Preferred zero-write engine in Full-GPL)</strong>: Strict 0 B disk write for read-only compressed game/archive mounts, with bounded L1/L2 caching and automatic idle memory reclaim.</li>
-        <li><strong>ProjFS (MIT, Built-in Windows feature)</strong>: Zero third-party kernel driver install, supports mounting directories directly or via Explorer context menu.</li>
-        <li><strong>WinFsp (Optional GPLv3 plugin)</strong>: Isolated in <code>plyfs-plugins-gpl</code> for drive-letter (<code>M:\</code>) mounts.</li>
-      </ul>
-      <pre><code>irm https://plyfs.github.io/install.ps1 | iex
-plyfs doctor
-plyfs inspect your-disk-image.qcow2
-plyfs mount your-disk-image.qcow2#part=1 C:\mnt\preview --direct</code></pre>
-      <a class="btn" href="https://plyfs.github.io/#install">Install PlyFS</a>
-      <a href="https://github.com/plyfs/plyfs/releases">Download v0.2.0 / .exe Setup / Full-GPL</a>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <a href="../">PlyFS</a>
+        <span class="status-tag">v0.2.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/" aria-current="page">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <button class="lang-btn" id="langBtn" type="button">中文</button>
+      </nav>
     </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="status-tag">Ready in v0.2.0</span>
+      <h1>
+        <span data-en>Windows FUSE &amp; Cross-Platform PosixFsOps VFS SDK (ProjFS / Dokany 2 / WinFsp)</span>
+        <span data-zh>Windows FUSE 统一层与跨平台 PosixFsOps VFS SDK（ProjFS / Dokany 2 / WinFsp）</span>
+      </h1>
+      <p class="lead">
+        <span data-en>Mount APFS, Ext4, EROFS, Btrfs, XFS, SquashFS, QCOW2, DMG, and archives directly on Windows without Win32 callback boilerplate. Choose driverless pure-MIT ProjFS, zero-write Dokany 2, or drive-letter WinFsp under one C++17 / C11 VFS core that also targets Linux FUSE3 and macOS.</span>
+        <span data-zh>一套纯 MIT C++17 / C11 VFS 内核统一驱动 Windows 三大挂载前端与 Linux FUSE3 / macOS SDK。免去繁琐 Win32 驱动回调，按场景自由选用免驱纯 MIT 的 ProjFS、零写入首选的 Dokany 2 或原生盘符 WinFsp，直接挂载 APFS、Ext4、EROFS、Btrfs、XFS、SquashFS、QCOW2 与压缩包。</span>
+      </p>
+
+      <div class="cmd-stack">
+        <div class="cmd-box">
+          <pre><code>plyfs doctor
+plyfs inspect disk.qcow2
+plyfs mount disk.qcow2#part=1 C:\mnt\preview --direct
+plyfs mount disk.qcow2#part=1 M:</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+        <div class="cmd-box">
+          <pre><code>irm https://plyfs.github.io/install.ps1 | iex</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases">
+          <span data-en>Download v0.2.0 (MIT &amp; Full-GPL)</span>
+          <span data-zh>下载 v0.2.0（MIT 纯净版 / Full-GPL 版）</span>
+        </a>
+        <a class="btn" href="../#install">
+          <span data-en>All Install Methods</span>
+          <span data-zh>首页全部安装方式</span>
+        </a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/2">
+          <span data-en>Windows FUSE &amp; SDK Discussions</span>
+          <span data-zh>参与 Windows FUSE / SDK 讨论</span>
+        </a>
+      </div>
+      <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
+        <span data-en>Offline or terminal blocked from <code>plyfs.github.io</code>? Download <code>plyfs-setup-0.2.0-x64.exe</code>, portable <code>.zip</code>, or Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases">GitHub Releases</a>. Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-zh>如国内终端无法直连 <code>plyfs.github.io</code> 或需离线安装，请直接通过浏览器打开 <a href="https://github.com/plyfs/plyfs/releases">GitHub Releases</a> 下载 <code>plyfs-setup-0.2.0-x64.exe</code> 安装向导、便携版 <code>.zip</code> 或 Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> 离线包。Linux / macOS 一键脚本：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+      </p>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Three Windows Mount Engines Under One Core</span>
+        <span data-zh>三大 Windows 挂载引擎对比（同一核心统一调度）</span>
+      </h2>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Dimension</span><span data-zh>对比维度</span></th>
+              <th><span data-en>Dokany 2 (Preferred Zero-Write)</span><span data-zh>Dokany 2（首选零写入引擎）</span></th>
+              <th><span data-en>ProjFS (Driverless Pure MIT)</span><span data-zh>ProjFS（免驱免管理员纯 MIT）</span></th>
+              <th><span data-en>WinFsp (Drive-Letter Plugin)</span><span data-zh>WinFsp（原生盘符 GPL 插件）</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>License &amp; boundary</span><span data-zh>许可证与包归属</span></td>
+              <td class="accent-cell"><span data-en>LGPLv3 (Full-GPL / plugin pack)</span><span data-zh>LGPLv3（随 Full-GPL / 插件包分发）</span></td>
+              <td class="accent-cell"><span data-en>Pure MIT (built-in Windows feature)</span><span data-zh>纯 MIT（Windows 内置特性）</span></td>
+              <td><span data-en>GPLv3 + FLOSS (isolated in <code>plyfs-plugins-gpl</code>)</span><span data-zh>GPLv3 + FLOSS（隔离于 <code>plyfs-plugins-gpl</code>）</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Driver &amp; admin requirement</span><span data-zh>驱动安装与管理员权限</span></td>
+              <td><span data-en>Requires Dokany 2 kernel driver install</span><span data-zh>需安装 Dokany 2 驱动</span></td>
+              <td class="accent-cell"><span data-en>Zero third-party driver; non-admin directory mount</span><span data-zh>零第三方驱动；普通用户即可目录挂载</span></td>
+              <td><span data-en>Requires WinFsp driver install</span><span data-zh>需安装 WinFsp 驱动</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Mount target</span><span data-zh>挂载点形式</span></td>
+              <td><span data-en>Drive letter (<code>M:</code>) or directory</span><span data-zh>支持盘符（<code>M:</code>）与目录挂载</span></td>
+              <td><span data-en>Local directory + Explorer context menu</span><span data-zh>本地目录挂载 + 资源管理器右键直挂</span></td>
+              <td class="accent-cell"><span data-en>Native Windows drive letter (<code>M:\</code>)</span><span data-zh>原生 Windows 盘符（<code>M:\</code>）</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Disk writes on read</span><span data-zh>读取期间磁盘写入</span></td>
+              <td class="accent-cell"><span data-en>Strict 0 B disk write (memory-served + idle reclaim)</span><span data-zh>严格 0 B 磁盘写入（内存块服务 + 空闲自动退页）</span></td>
+              <td><span data-en>Hydrates read file headers/contents onto NTFS</span><span data-zh>按读取触发 NTFS 文件水合落盘</span></td>
+              <td><span data-en>User-space callbacks (0 B lower hydration)</span><span data-zh>用户态回调（无需水合 lower 层）</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Best fit</span><span data-zh>适用场景</span></td>
+              <td><span data-en>Large DwarFS games, zero-write archive mounts, bounded L1/L2 cache</span><span data-zh>大型 DwarFS 游戏、零落盘压缩包读取、受控 L1/L2 缓存</span></td>
+              <td><span data-en>Zero-install enterprise/CI boxes, pure-MIT products, quick inspect</span><span data-zh>无管理员权限主机、纯 MIT 商业集成、Explorer 右键快查</span></td>
+              <td><span data-en>Legacy apps requiring dedicated drive letters</span><span data-zh>强依赖独立盘符的传统 Windows 应用</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Cross-Platform C++17 / C11 PosixFsOps SDK</span>
+        <span data-zh>跨平台统一 C++17 / C11 PosixFsOps SDK</span>
+      </h2>
+      <p class="muted prose">
+        <span data-en>Write one portable filesystem backend using UTF-8 <code>/</code> paths and POSIX errno codes. Wrap it with <code>plyfs::PosixBackendAdapter</code> and deploy across Windows (Dokany 2 / ProjFS / WinFsp), Linux <code>FUSE3</code>, and the macOS arm64 experimental SDK (<code>libplyfs.dylib</code>) without touching OS-specific VFS headers.</span>
+        <span data-zh>只需用 UTF-8 正斜杠路径与标准 POSIX 错误码实现一次 <code>plyfs::PosixFsOps</code>，通过 <code>plyfs::PosixBackendAdapter</code> 即可同时运行于 Windows（Dokany 2 / ProjFS / WinFsp）、Linux <code>FUSE3</code> 与 macOS arm64 实验性 SDK（<code>libplyfs.dylib</code>），彻底屏蔽底层驱动差异。</span>
+      </p>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Platform</span><span data-zh>平台</span></th>
+              <th><span data-en>Status (v0.2.0)</span><span data-zh>v0.2.0 状态</span></th>
+              <th><span data-en>Mount Frontends &amp; Packaging</span><span data-zh>挂载前端与交付形态</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Windows x64</strong></td>
+              <td class="accent-cell"><span data-en>Full Desktop Release</span><span data-zh>完整桌面可用版</span></td>
+              <td><span data-en>Dokany 2, driverless ProjFS, WinFsp, Explorer context menu, C++17 &amp; C11 SDK</span><span data-zh>Dokany 2、免驱 ProjFS、WinFsp、右键菜单与完整 C++17 / C11 SDK</span></td>
+            </tr>
+            <tr>
+              <td><strong>Linux (x86_64 / arm64)</strong></td>
+              <td class="accent-cell"><span data-en>FUSE3 MIT Preview</span><span data-zh>FUSE3 纯 MIT 预览版</span></td>
+              <td><span data-en>Unprivileged FUSE3 mount (WSL2 Alpine verified), glibc/musl <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> / <code>.tar.gz</code></span><span data-zh>免 sudo FUSE3 挂载（WSL2 Alpine 实机验证），glibc/musl 发行包</span></td>
+            </tr>
+            <tr>
+              <td><strong>macOS (arm64)</strong></td>
+              <td><span data-en>Experimental C/C++ SDK</span><span data-zh>实验性 C/C++ 开发库</span></td>
+              <td><span data-en><code>libplyfs.dylib</code> core and pure-MIT backend libraries via <code>find_package(plyfs)</code></span><span data-zh>提供 <code>libplyfs.dylib</code> 核心与纯 MIT 后端库供下游链接集成</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-en>CMake Integration (MIT <code>plyfs::plyfs</code>)</span><span data-zh>CMake 接入（纯 MIT <code>plyfs::plyfs</code>）</span></h3>
+          <div class="cmd-box">
+            <pre><code>cmake_minimum_required(VERSION 3.16)
+project(my_vfs_plugin LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+
+find_package(plyfs REQUIRED CONFIG)
+add_executable(my_vfs_plugin minimal_fs_plugin.cpp)
+target_link_libraries(my_vfs_plugin PRIVATE plyfs::plyfs)</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+          <p class="muted" style="margin:10px 0 0; font-size:0.88rem;">
+            <span data-en>Zero <code>&lt;windows.h&gt;</code> or GPL dependency in the core package. Full 54-line runnable sample: <code>examples/custom-fs-plugin/minimal_fs_plugin.cpp</code>.</span>
+            <span data-zh>核心包零 <code>&lt;windows.h&gt;</code> 与零 GPL 依赖；54 行完整可编译示例见仓内 <code>examples/custom-fs-plugin/minimal_fs_plugin.cpp</code>。</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <h3><span data-en>C++17 <code>PosixFsOps</code> &amp; Pure C11 ABI</span><span data-zh>C++17 <code>PosixFsOps</code> 与纯 C11 ABI</span></h3>
+          <div class="cmd-box">
+            <pre><code>#include &lt;vfsbridge/posix_backend_adapter.h&gt;
+
+class HelloRoFs final : public plyfs::PosixFsOps {
+public:
+  int stat(const char *p, plyfs::PosixStat *out) override;
+  int open(const char *p, bool w, void **fh) override;
+  int read(void *fh, void *buf, size_t n, uint64_t off, size_t *got) override;
+  int close(void *fh) override;
+  int readdir(const char *p, std::vector&lt;plyfs::PosixDirEntry&gt; *out) override;
+  bool is_readonly() const override { return true; }
+};</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+          <p class="muted" style="margin:10px 0 0; font-size:0.88rem;">
+            <span data-en>Binding from Rust, Go, or Python? Use the stable C11 ABI in <code>&lt;vfsbridge/plyfs_c.h&gt;</code> (<code>plyfs_abi_version()</code> + <code>plyfs_open_instance()</code>).</span>
+            <span data-zh>需要从 Rust / Go / Python 调用？可直接使用零 C++ 依赖的稳定 C11 ABI <code>&lt;vfsbridge/plyfs_c.h&gt;</code>（<code>plyfs_abi_version()</code> + <code>plyfs_open_instance()</code>）。</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="notice">
+        <span data-en><strong>License &amp; Boundary Note:</strong> The <code>plyfs</code> core SDK, CLI, ProjFS frontend, and 25+ engines in <code>plyfs-backends</code> are 100% MIT. WinFsp (GPLv3+FLOSS) and Dokany 2 (LGPLv3) live physically separated in <code>plyfs-plugins-gpl</code> so commercial MIT apps stay unencumbered.</span>
+        <span data-zh><strong>许可证隔离说明：</strong><code>plyfs</code> 核心 SDK、CLI、ProjFS 前端与 <code>plyfs-backends</code> 内 25+ 解析引擎均为纯 MIT 协议；WinFsp（GPLv3+FLOSS）与 Dokany 2（LGPLv3）物理隔离于 <code>plyfs-plugins-gpl</code>，确保商业集成核心零传染风险。</span>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | Pure MIT Core + Isolated GPL Plugins</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var langBtn = document.getElementById('langBtn');
+      function applyLang(isZh) {
+        document.body.classList.toggle('zh', isZh);
+        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        if (langBtn) {
+          langBtn.textContent = isZh ? 'English' : '中文';
+        }
+      }
+      var savedLang = null;
+      try {
+        savedLang = localStorage.getItem('plyfs_lang');
+      } catch (e) {}
+      var initialZh = savedLang
+        ? savedLang === 'zh'
+        : Boolean(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
+      applyLang(initialZh);
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          var nextZh = !document.body.classList.contains('zh');
+          applyLang(nextZh);
+          try {
+            localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en');
+          } catch (e) {}
+        });
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+      function markCopied(btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      }
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var box = btn.closest('.cmd-box');
+          var codeEl = box ? box.querySelector('pre, code') : null;
+          var text = codeEl ? codeEl.textContent.trim() : '';
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              markCopied(btn);
+            }, function () {
+              if (fallbackCopy(text)) markCopied(btn);
+            });
+          } else if (fallbackCopy(text)) {
+            markCopied(btn);
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -6,6 +6,13 @@
   <title>PlyFS AI Agents — Zero-Copy CoW Sandboxes &amp; CowGit for Parallel Coding Agents (Roadmap Preview)</title>
   <meta name="description" content="Roadmap preview for CowGit and PlyFS parallel AI agent sandboxes: 0s zero-copy shared node_modules/.venv/target on Windows NTFS, 1s filesystem rollback, and MCP integration.">
   <meta name="keywords" content="ai agent sandbox, git worktree alternative, cowgit, claude code worktree, cursor parallel agents, windows reflink, plyfs">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://plyfs.github.io/agents/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://plyfs.github.io/agents/">
+  <meta property="og:title" content="PlyFS AI Agents — Zero-Copy CoW Sandboxes &amp; CowGit for Parallel Coding Agents (Roadmap Preview)">
+  <meta property="og:description" content="Roadmap preview for CowGit and PlyFS parallel AI agent sandboxes: 0s zero-copy shared node_modules/.venv/target on Windows NTFS, 1s filesystem rollback, and MCP integration.">
+  <meta name="twitter:card" content="summary">
   <style>
     :root {
       --bg: #0d1117;
@@ -171,11 +178,11 @@ plyfs snapshot rollback agent-a before-refactor</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/discussions">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/discussions/5">
           <span data-en>Vote on Roadmap &amp; MCP Spec</span>
           <span data-zh>到 GitHub Discussions 投票与追踪进度</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases">
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">
           <span data-en>Explore v0.2.0 Core Engine</span>
           <span data-zh>先下载 v0.2.0 体验底层挂载引擎</span>
         </a>
@@ -277,22 +284,67 @@ plyfs snapshot rollback agent-a before-refactor</code></pre>
 
   <script>
     (function () {
-      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
-        document.body.classList.add('zh');
-      }
       var langBtn = document.getElementById('langBtn');
-      langBtn.addEventListener('click', function () {
-        document.body.classList.toggle('zh');
-      });
+      function applyLang(isZh) {
+        document.body.classList.toggle('zh', isZh);
+        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        if (langBtn) {
+          langBtn.textContent = isZh ? 'English' : '中文';
+        }
+      }
+      var savedLang = null;
+      try {
+        savedLang = localStorage.getItem('plyfs_lang');
+      } catch (e) {}
+      var initialZh = savedLang
+        ? savedLang === 'zh'
+        : !!(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
+      applyLang(initialZh);
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          var nextZh = !document.body.classList.contains('zh');
+          applyLang(nextZh);
+          try {
+            localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en');
+          } catch (e) {}
+        });
+      }
+      function fallbackCopy(text, btn) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand('copy')) {
+            btn.textContent = 'Copied!';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          }
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
       document.querySelectorAll('[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var box = btn.closest('.cmd-box');
-          var text = box ? box.querySelector('pre, code').textContent.trim() : '';
-          if (text && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              btn.textContent = 'Copied!';
-              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-            });
+          var el = box ? box.querySelector('pre, code') : null;
+          var text = el ? el.textContent.trim() : '';
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              navigator.clipboard.writeText(text).then(function () {
+                btn.textContent = 'Copied!';
+                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+              }, function () {
+                fallbackCopy(text, btn);
+              });
+            } catch (e) {
+              fallbackCopy(text, btn);
+            }
+          } else {
+            fallbackCopy(text, btn);
           }
         });
       });

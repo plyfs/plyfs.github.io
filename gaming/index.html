@@ -6,6 +6,13 @@
   <title>PlyFS Gaming — Freeze-Dry Large Games &amp; Modpacks with Zero Disk Writes</title>
   <meta name="description" content="Compress 300-900 GB games and modpacks into DwarFS and mount on Windows with 0 B disk writes via Dokany, automatic idle page-out, and COW overlay support.">
   <meta name="keywords" content="plyfs, dwarfs, dokany, game compression, compactgui alternative, modpack, zero write mount, windows fuse">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://plyfs.github.io/gaming/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://plyfs.github.io/gaming/">
+  <meta property="og:title" content="PlyFS Gaming — Freeze-Dry Large Games &amp; Modpacks with Zero Disk Writes">
+  <meta property="og:description" content="Compress 300-900 GB games and modpacks into DwarFS and mount on Windows with 0 B disk writes via Dokany, automatic idle page-out, and COW overlay support.">
+  <meta name="twitter:card" content="summary">
   <style>
     :root {
       --bg: #0d1117;
@@ -176,9 +183,13 @@ plyfs unmount --all</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">
           <span data-en>Download v0.2.0 Full-GPL Bundle</span>
           <span data-zh>下载 v0.2.0 Full-GPL 整合包</span>
+        </a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/4">
+          <span data-en>Gaming Discussion</span>
+          <span data-zh>游戏冻干专题讨论</span>
         </a>
         <a class="btn" href="../#install">
           <span data-en>All Install Methods</span>
@@ -186,8 +197,8 @@ plyfs unmount --all</code></pre>
         </a>
       </div>
       <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
-        <span data-en>Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
-        <span data-zh>Linux / macOS 一键安装：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-en>Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>If your terminal cannot reach <code>github.io</code>, download the installer or offline <code>.zip</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">GitHub Releases</a>.</span>
+        <span data-zh>Linux / macOS 一键安装：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>若终端无法直连 <code>github.io</code>，可直接从 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">GitHub Releases</a> 浏览器下载安装包或离线 <code>.zip</code>。</span>
       </p>
     </section>
 
@@ -293,22 +304,67 @@ plyfs unmount --all</code></pre>
 
   <script>
     (function () {
-      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
-        document.body.classList.add('zh');
-      }
       var langBtn = document.getElementById('langBtn');
-      langBtn.addEventListener('click', function () {
-        document.body.classList.toggle('zh');
-      });
+      function applyLang(isZh) {
+        document.body.classList.toggle('zh', isZh);
+        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        if (langBtn) {
+          langBtn.textContent = isZh ? 'English' : '中文';
+        }
+      }
+      var savedLang = null;
+      try {
+        savedLang = localStorage.getItem('plyfs_lang');
+      } catch (e) {}
+      var initialZh = savedLang
+        ? savedLang === 'zh'
+        : !!(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
+      applyLang(initialZh);
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          var nextZh = !document.body.classList.contains('zh');
+          applyLang(nextZh);
+          try {
+            localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en');
+          } catch (e) {}
+        });
+      }
+      function fallbackCopy(text, btn) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand('copy')) {
+            btn.textContent = 'Copied!';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          }
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
       document.querySelectorAll('[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var box = btn.closest('.cmd-box');
-          var text = box ? box.querySelector('pre, code').textContent.trim() : '';
-          if (text && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              btn.textContent = 'Copied!';
-              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-            });
+          var el = box ? box.querySelector('pre, code') : null;
+          var text = el ? el.textContent.trim() : '';
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              navigator.clipboard.writeText(text).then(function () {
+                btn.textContent = 'Copied!';
+                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+              }, function () {
+                fallbackCopy(text, btn);
+              });
+            } catch (e) {
+              fallbackCopy(text, btn);
+            }
+          } else {
+            fallbackCopy(text, btn);
           }
         });
       });

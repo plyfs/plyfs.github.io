@@ -3,35 +3,381 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zero-Extraction Archive &amp; Disk Image Mount (Windows / Linux) — PlyFS</title>
-  <meta name="description" content="Mount ZIP, TAR, ISO9660, UDF, WIM, SquashFS, DMG, QCOW2, VHD, VHDX and optional DwarFS archives on demand without unpacking gigabytes to disk.">
-  <meta name="keywords" content="archive mount, mount iso, mount dmg, mount qcow2, mount squashfs, 压缩包挂载, plyfs">
+  <title>PlyFS Archive Mount — Zero-Temp-Disk Cascading Mount for Disk Images &amp; Archives</title>
+  <meta name="description" content="Cascade HTTP Range -> QCOW2/VHDX/VMDK/DMG -> GPT/MBR -> APFS/Ext4/EROFS/F2FS/ISO/UDF/WIM/ASAR/SquashFS/ZIP/TAR with zero temp-disk bloat and 20M libFuzzer hardening.">
+  <meta name="keywords" content="archive mount, mount qcow2, mount vhdx, mount dmg, mount apfs windows, mount iso, squashfs windows, 压缩包挂载, plyfs">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://plyfs.github.io/archive-mount/">
+  <meta property="og:title" content="PlyFS Archive Mount — Zero-Temp-Disk Cascading Mount for Disk Images &amp; Archives">
+  <meta property="og:description" content="Inspect and mount nested containers, partitions, and 28+ filesystems on demand on Windows (ProjFS/Dokany/WinFsp) and Linux FUSE3 with 20M libFuzzer + RejectEscape security.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://plyfs.github.io/archive-mount/">
+  <meta name="twitter:card" content="summary">
   <style>
-    :root { --bg:#0d1117; --surface:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; line-height:1.6; }
-    .wrap { max-width:920px; margin:0 auto; padding:36px 20px; }
-    a { color:var(--accent); text-decoration:none; }
-    a:hover { text-decoration:underline; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; margin-bottom:18px; }
-    pre, code { font-family:ui-monospace,"Cascadia Code",Consolas,monospace; }
-    pre { background:#0b0f14; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; color:#a5d6ff; }
-    .btn { display:inline-block; padding:9px 16px; border-radius:8px; background:#1f6feb; color:#fff; font-weight:600; margin-right:10px; }
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #a371f7;
+      --link: #58a6ff;
+      --green: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .prose { max-width: 68ch; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 58px; gap: 16px; padding: 8px 0; flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand a { color: var(--text); }
+    .status-tag {
+      font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 4px;
+      border: 1px solid rgba(163, 113, 247, 0.45); color: var(--accent);
+      background: rgba(163, 113, 247, 0.12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem); line-height: 1.2;
+      margin: 14px 0 12px; letter-spacing: -0.02em; color: var(--text);
+    }
+    .hero p.lead {
+      max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
+    }
+    .cmd-stack { display: grid; gap: 10px; max-width: 820px; margin-bottom: 22px; }
+    .cmd-box {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto;
+    }
+    .cmd-box pre {
+      margin: 0; color: #c9d1d9; font-size: 0.9rem; line-height: 1.55; white-space: pre;
+    }
+    .copy-btn {
+      flex-shrink: 0; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px;
+      cursor: pointer; font-size: 0.8rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block; padding: 9px 16px; border-radius: 6px;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: #6e40c9; border-color: #8957e5; color: #ffffff; }
+    .btn.primary:hover { background: #8957e5; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 1.4rem; margin: 0 0 14px; color: var(--text); }
+    h3 { font-size: 1.08rem; margin: 0 0 10px; color: var(--text); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px; margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .accent-cell { color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    .chain-box {
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
+      padding: 14px 16px; overflow-x: auto; margin-bottom: 16px;
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.92rem; color: #d2a8ff;
+    }
+    .notice {
+      border-left: 3px solid var(--accent); background: var(--surface);
+      padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <p><a href="https://plyfs.github.io/">← PlyFS Home</a> | <a href="../gaming/">Gaming</a> | <a href="../android/">Android ROM</a> | <a href="../sshfs/">SSHFS</a> | <a href="../agents/">AI Agents</a> | <a href="https://github.com/plyfs/plyfs">GitHub</a></p>
-    <h1>Mount Archives &amp; Chained Disk Images Without Extracting</h1>
-    <p style="color:var(--muted);">Read gigabyte containers, partitions, and compressed filesystems directly over Windows ProjFS or Linux FUSE3 with automatic COW overlay layers.</p>
-    <div class="card">
-      <h2>Zero Temp-Disk Explosion</h2>
-      <p>Cascade through <code>HTTP Range -&gt; QCOW2/DMG/VHDX -&gt; GPT/MBR -&gt; APFS/Ext4/EROFS/ISO/SquashFS/ZIP/TAR</code> on demand — hardened by 20,000,000 Clang libFuzzer mutations.</p>
-      <pre><code>plyfs inspect https://example.com/firmware.qcow2 --allow-remote   # Windows
-plyfs mount firmware.qcow2#part=1 /tmp/plyfs-mnt                  # Linux FUSE3
-plyfs mount firmware.qcow2#part=1 C:\mnt\fw --direct              # Windows ProjFS</code></pre>
-      <a class="btn" href="https://plyfs.github.io/#install">Quick Install v0.2.0</a>
-      <a href="https://github.com/plyfs/plyfs-backends">Browse All 25+ MIT Engines</a> | <a href="../gaming/">Game &amp; DwarFS Mount Guide</a> | <a href="../android/">Android super.img Guide</a>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <a href="../">PlyFS</a>
+        <span class="status-tag">v0.2.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/" aria-current="page">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <button class="lang-btn" id="langBtn" type="button">中文</button>
+      </nav>
     </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="status-tag">Ready in v0.2.0</span>
+      <h1>
+        <span data-en>Zero-Temp-Disk Cascading Mount for Archives &amp; Disk Images</span>
+        <span data-zh>压缩包与虚拟机磁盘镜像零临时盘级联直挂</span>
+      </h1>
+      <p class="lead">
+        <span data-en>Stop unpacking gigabyte archives or booting a full VM just to inspect one config file inside a QCOW2, VHDX, DMG, or WIM. PlyFS cascades through remote HTTP Range blocks, virtual disks, partition tables, and 28+ filesystems on demand in user space with optional COW overlays.</span>
+        <span data-zh>不再为翻看几 MB 文件而把几十 GB 压缩包全量解压到临时盘，也不必启动整套虚拟机去挂载 QCOW2 / VHDX / DMG。PlyFS 在用户态纯 MIT 核心中按需级联穿透远程 HTTP Range、虚拟磁盘、分区表与 28+ 文件系统，支持零落盘直读与 COW 可写叠层。</span>
+      </p>
+
+      <div class="cmd-stack">
+        <div class="cmd-box">
+          <pre><code>plyfs inspect demo-qcow2-iso.qcow2
+plyfs mount demo-qcow2-iso.qcow2#part=1 C:\mnt\demo --direct
+plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt
+plyfs inspect https://example.com/firmware.qcow2 --allow-remote</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+        <div class="cmd-box">
+          <pre><code>irm https://plyfs.github.io/install.ps1 | iex</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases">
+          <span data-en>Download v0.2.0 (Pure MIT Core)</span>
+          <span data-zh>下载 v0.2.0（纯 MIT 核心）</span>
+        </a>
+        <a class="btn" href="../#install">
+          <span data-en>All Install Methods</span>
+          <span data-zh>首页全部安装方式</span>
+        </a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/6">
+          <span data-en>Archive &amp; Disk Image Discussions</span>
+          <span data-zh>参与镜像与归档直挂讨论</span>
+        </a>
+      </div>
+      <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
+        <span data-en>Offline or terminal blocked from <code>plyfs.github.io</code>? Download <code>plyfs-setup-0.2.0-x64.exe</code>, portable <code>.zip</code>, or Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases">GitHub Releases</a>. Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-zh>如国内终端无法直连 <code>plyfs.github.io</code> 或需离线安装，请直接通过浏览器打开 <a href="https://github.com/plyfs/plyfs/releases">GitHub Releases</a> 下载 <code>plyfs-setup-0.2.0-x64.exe</code> 安装向导、便携版 <code>.zip</code> 或 Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> 离线包。Linux / macOS 一键脚本：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+      </p>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Zero-Temp-Disk Cascading Traversal Chain</span>
+        <span data-zh>零临时盘级联穿透链与方案对比</span>
+      </h2>
+      <div class="chain-box">
+        HTTP Range -&gt; QCOW2 / VHDX / VMDK / DMG -&gt; GPT / MBR -&gt; APFS / Ext4 / EROFS / F2FS / ISO / UDF / WIM / ASAR / SquashFS / ZIP / TAR
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Dimension</span><span data-zh>对比维度</span></th>
+              <th><span data-en>PlyFS (v0.2.0 Cascading VFS)</span><span data-zh>PlyFS（v0.2.0 级联直挂）</span></th>
+              <th><span data-en>7-Zip / Full Extraction</span><span data-zh>7-Zip / 全量解压</span></th>
+              <th><span data-en>OS / VM Loopback Mount</span><span data-zh>OS 虚拟机挂载（WSL2 / qemu-nbd）</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>Temp disk overhead</span><span data-zh>临时磁盘空间占用</span></td>
+              <td class="accent-cell"><span data-en>0 B temp extraction (on-demand block/stream reads)</span><span data-zh>0 B 临时盘解压（按需块/流读取）</span></td>
+              <td><span data-en>1x - 2x full payload unpacked to disk</span><span data-zh>1 倍 - 2 倍完整载荷落盘</span></td>
+              <td><span data-en>VM image / swap + host bridge overhead</span><span data-zh>虚拟机镜像与跨系统传输开销</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Cascading container + FS stack</span><span data-zh>容器 + 分区 + 文件系统级联</span></td>
+              <td class="accent-cell"><span data-en>Single command (<code>#part=N</code> across HTTP Range, disk, partition, FS)</span><span data-zh>一条命令通过 <code>#part=N</code> 自动穿透远程块、磁盘、分区与文件系统</span></td>
+              <td><span data-en>Multi-pass manual extraction; limited APFS / EROFS / F2FS</span><span data-zh>需逐层解包，对 APFS / EROFS / F2FS 支持有限</span></td>
+              <td><span data-en>Manual <code>qemu-nbd</code> + <code>losetup</code> + kernel <code>mount</code></span><span data-zh>需手工串联 <code>qemu-nbd</code> + <code>losetup</code> + 内核 <code>mount</code></span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Privileges &amp; platform reach</span><span data-zh>权限要求与平台覆盖</span></td>
+              <td class="accent-cell"><span data-en>Unprivileged user space on Windows (ProjFS / Dokany / WinFsp) &amp; Linux FUSE3</span><span data-zh>Windows（ProjFS 免驱免管理员 / Dokany / WinFsp）与 Linux FUSE3 免 sudo</span></td>
+              <td><span data-en>Unprivileged, but extract-only (no live mount or COW)</span><span data-zh>无需特权，但仅静态提取，无挂载与 COW 叠层</span></td>
+              <td><span data-en>Requires <code>root</code> / <code>sudo</code> / Hyper-V VM setup</span><span data-zh>需要 <code>root</code> / <code>sudo</code> 或 Hyper-V 虚拟机环境</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Untrusted image safety</span><span data-zh>不可信镜像安全边界</span></td>
+              <td class="accent-cell"><span data-en>20M libFuzzer (ASan/UBSan, 0 crash) + <code>RejectEscape</code> symlink guard</span><span data-zh>2,000 万次 libFuzzer（ASan/UBSan 0 崩溃）+ <code>RejectEscape</code> 越狱拦截</span></td>
+              <td><span data-en>Relies on extractor symlink &amp; path policy</span><span data-zh>依赖解压器自身符号链接策略</span></td>
+              <td><span data-en>Exposes host/guest kernel filesystem parser directly</span><span data-zh>直接将不可信镜像暴露给内核文件系统解析器</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>14 KB Compound Image Hands-On &amp; Security Hardening</span>
+        <span data-zh>14 KB 复合示例镜像实操与 2,000 万次 Fuzz 安全边界</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-en>Try the 14 KB Sample (<code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>)</span><span data-zh>14 KB 复合示例镜像实操（<code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>）</span></h3>
+          <p class="muted" style="margin-top:0;">
+            <span data-en>Download the 14 KB bundled sample (<a href="../assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>) and inspect or mount its nested partition in two lines:</span>
+            <span data-zh>直接下载仅 14 KB 的仓内复合镜像（<a href="../assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>），两行命令即可探测分区并免解压直挂：</span>
+          </p>
+          <div class="cmd-box">
+            <pre><code>plyfs inspect demo-qcow2-iso.qcow2
+plyfs mount demo-qcow2-iso.qcow2#part=1 C:\mnt\demo --direct
+plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+          <p class="muted" style="margin:10px 0 0; font-size:0.88rem;">
+            <span data-en>Also see <a href="../gaming/">Gaming Guide</a> for <code>.dwarfs</code> mounts and <a href="../android/">Android Guide</a> for <code>super.img</code> / Sparse images.</span>
+            <span data-zh>大游戏 <code>.dwarfs</code> 零写入挂载请看 <a href="../gaming/">Gaming 专题</a>，Android <code>super.img</code> 请看 <a href="../android/">Android 专题</a>。</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <h3><span data-en>20M libFuzzer &amp; <code>RejectEscape</code> Security Boundary</span><span data-zh>2,000 万次 libFuzzer 与 <code>RejectEscape</code> 安全边界</span></h3>
+          <ul>
+            <li><span data-en><strong>20,000,000 Fuzz Mutations:</strong> Every core container and filesystem parser passed 1,000,000 Clang 19 <code>libFuzzer + ASan/UBSan</code> iterations (20M total, 0 crashes, 0 UB).</span><span data-zh><strong>2,000 万次模糊测试：</strong>每个核心容器与文件系统解析器均通过 100 万次 Clang 19 <code>libFuzzer + ASan/UBSan</code> 变异测试（累计 2,000 万次，0 崩溃 / 0 UB）。</span></li>
+            <li><span data-en><strong><code>RejectEscape</code> Symlink &amp; Path Guard:</strong> Sanitizes directory entries (<code>is_safe_vfs_entry_name</code>) and blocks symlinks escaping the mounted image root.</span><span data-zh><strong><code>RejectEscape</code> 越狱拦截与路径净化：</strong>强制校验目录项（<code>is_safe_vfs_entry_name</code>），自动拦截试图逃逸挂载根目录的恶意符号链接。</span></li>
+            <li><span data-en><strong>O(1)-Memory Solid Streaming:</strong> Compressed ZIP entries (<code>&gt; 8 MiB</code>) and solid <code>.tar.{gz,zst,xz,bz2}</code> streams (<code>&gt; 64 MiB</code>) stream in O(1) memory with zero temp disk; convert solid archives to SquashFS / EROFS / Store ZIP for instant random seeks.</span><span data-zh><strong>O(1) 内存流式读取：</strong>超大压缩 ZIP 条目（<code>&gt; 8 MiB</code>）与固实流（<code>&gt; 64 MiB</code>）自动切换 O(1) 内存流式读取且不写临时盘；高频随机读场景建议转为 SquashFS / EROFS / Store ZIP。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="notice">
+        <span data-en><strong>Remote &amp; Read-Only Boundary:</strong> Image parsers run read-only in user space; writes go to isolated COW overlay layers when enabled. Remote HTTP/HTTPS Range inspection requires explicit opt-in via <code>--allow-remote</code>.</span>
+        <span data-zh><strong>只读与远程访问边界：</strong>所有镜像与归档解析器均在用户态只读运行（启用 COW 时写入仅进入隔离上层），不破坏原文件；远程 HTTP/HTTPS Range 读取默认关闭，需显式传入 <code>--allow-remote</code> 启用。</span>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | Pure MIT Core + 25+ MIT Engines</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var langBtn = document.getElementById('langBtn');
+      function applyLang(isZh) {
+        document.body.classList.toggle('zh', isZh);
+        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        if (langBtn) {
+          langBtn.textContent = isZh ? 'English' : '中文';
+        }
+      }
+      var savedLang = null;
+      try {
+        savedLang = localStorage.getItem('plyfs_lang');
+      } catch (e) {}
+      var initialZh = savedLang
+        ? savedLang === 'zh'
+        : Boolean(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
+      applyLang(initialZh);
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          var nextZh = !document.body.classList.contains('zh');
+          applyLang(nextZh);
+          try {
+            localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en');
+          } catch (e) {}
+        });
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+      function markCopied(btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      }
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var box = btn.closest('.cmd-box');
+          var codeEl = box ? box.querySelector('pre, code') : null;
+          var text = codeEl ? codeEl.textContent.trim() : '';
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              markCopied(btn);
+            }, function () {
+              if (fallbackCopy(text)) markCopied(btn);
+            });
+          } else if (fallbackCopy(text)) {
+            markCopied(btn);
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

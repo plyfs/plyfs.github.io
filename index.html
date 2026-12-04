@@ -3,9 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PlyFS — Cross-Platform Multi-FS VFS, Windows FUSE &amp; Zero-Extract Archive / Disk Image Mounter</title>
-  <meta name="description" content="Cross-platform multi-FS VFS &amp; Windows FUSE (ProjFS/WinFsp/Dokany) / Linux FUSE3 tool: mount archives, ISO, DMG, QCOW2, VHDX, APFS, Ext4, SquashFS &amp; 28+ filesystems without extracting (pure MIT core).">
-  <meta name="keywords" content="plyfs, windows fuse, fuse3, projfs, winfsp, dokany, vfs, cross-platform filesystem, overlayfs, archive mount, disk image mount, apfs, dmg, qcow2, vhdx, squashfs, iso9660, 压缩包挂载, 全平台VFS">
+  <title>PlyFS — Mount Archives, Disk Images &amp; Freeze-Dried Games Like Folders</title>
+  <meta name="description" content="Cross-platform multi-FS VFS &amp; Windows FUSE (Dokany 2 / ProjFS / WinFsp) / Linux FUSE3 tool: mount archives, Android super.img, DwarFS games, ISO, DMG, QCOW2, VHDX, APFS, Ext4 &amp; 28+ formats without extracting (pure MIT core).">
+  <meta name="keywords" content="plyfs, windows fuse, fuse3, projfs, winfsp, dokany, dwarfs, vfs, cross-platform filesystem, overlayfs, archive mount, disk image mount, android super.img, apfs, dmg, qcow2, vhdx, squashfs, iso9660, 压缩包挂载, 全平台VFS">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://plyfs.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://plyfs.github.io/">
+  <meta property="og:title" content="PlyFS — Mount Archives, Disk Images &amp; Freeze-Dried Games Like Folders">
+  <meta property="og:description" content="Zero-extract mounting for 28+ formats on Windows (Dokany 2 / ProjFS / WinFsp) &amp; Linux (FUSE3). 0 B disk writes, 20M libFuzzer hardened, pure MIT core + isolated GPL plugins.">
+  <meta property="og:image" content="https://plyfs.github.io/assets/demo-wave1.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     :root {
       --bg: #0d1117;
@@ -36,77 +44,118 @@
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(13, 17, 23, 0.88);
+      background: rgba(13, 17, 23, 0.9);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      height: 60px; gap: 16px;
+      min-height: 60px; gap: 16px; padding: 8px 0; flex-wrap: wrap;
     }
-    .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .brand {
+      font-weight: 700; font-size: 1.12rem; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-icon { width: 24px; height: 24px; display: block; flex-shrink: 0; }
     .badge {
       font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
       border: 1px solid rgba(63, 185, 80, 0.45); color: var(--green);
-      background: rgba(63, 185, 80, 0.12);
+      background: rgba(63, 185, 80, 0.12); font-weight: 600;
     }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
     .lang-btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+      padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
     }
     .lang-btn:hover { border-color: var(--accent); }
-    .hero { padding: 56px 0 36px; text-align: center; }
-    .hero h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); margin: 0 0 14px; letter-spacing: -0.02em; }
-    .hero p.lead { max-width: 760px; margin: 0 auto 26px; font-size: 1.12rem; color: var(--muted); }
-    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+    .hero { padding: 52px 0 36px; text-align: center; }
+    .hero h1 {
+      font-size: clamp(2rem, 4.1vw, 3rem); margin: 0 0 14px;
+      letter-spacing: -0.02em; line-height: 1.18;
+    }
+    .hero p.lead {
+      max-width: 760px; margin: 0 auto 24px; font-size: 1.08rem; color: var(--muted);
+    }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
     .btn {
       display: inline-block; padding: 10px 18px; border-radius: 8px;
-      font-weight: 600; font-size: 0.95rem; border: 1px solid var(--border);
+      font-weight: 600; font-size: 0.94rem; border: 1px solid var(--border);
       background: var(--surface); color: var(--text);
     }
     .btn.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
     .btn.primary:hover { background: #388bfd; text-decoration: none; }
     .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .metrics-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; max-width: 860px; margin: 0 auto 28px; text-align: left;
+    }
+    .metric {
+      background: rgba(22, 27, 34, 0.9); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .metric-val {
+      font-size: 1.25rem; font-weight: 700; color: var(--text);
+      font-variant-numeric: tabular-nums; line-height: 1.25;
+    }
+    .metric-val.green { color: var(--green); }
+    .metric-val.blue { color: var(--accent); }
+    .metric-label { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .demo-frame {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; max-width: 820px; margin: 0 auto; box-shadow: 0 18px 48px rgba(0,0,0,0.45);
     }
     .demo-frame img { width: 100%; height: auto; display: block; border-radius: 8px; }
-    section { padding: 38px 0; }
-    h2 { font-size: 1.55rem; margin: 0 0 16px; }
+    section { padding: 36px 0; }
+    h2 { font-size: 1.52rem; margin: 0 0 16px; letter-spacing: -0.01em; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 20px;
     }
+    .card-gap { margin-bottom: 16px; }
+    .scenario-card {
+      display: flex; flex-direction: column; color: var(--text); text-decoration: none;
+      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    }
+    .scenario-card:hover {
+      border-color: var(--accent); background: #192029;
+      transform: translateY(-2px); text-decoration: none;
+    }
+    .scenario-card h3 { margin: 0 0 8px; font-size: 1.06rem; color: var(--text); }
+    .scenario-card p { margin: 0 0 14px; font-size: 0.9rem; flex-grow: 1; }
+    .scenario-card pre { margin-bottom: 12px; padding: 10px 12px; font-size: 0.84rem; }
+    .card-cta {
+      font-size: 0.84rem; font-weight: 600; color: var(--accent);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab {
       background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.88rem;
+      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.86rem;
     }
-    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(88,166,255,0.12); }
+    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(88,166,255,0.14); }
     .cmd-box {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       background: #0b0f14; border: 1px solid var(--border); border-radius: 8px;
       padding: 12px 14px; overflow-x: auto;
     }
-    .cmd-box code { color: #a5d6ff; font-size: 0.93rem; white-space: nowrap; }
+    .cmd-box code { color: #a5d6ff; font-size: 0.91rem; white-space: nowrap; }
     .copy-btn {
       flex-shrink: 0; background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem;
     }
     .copy-btn:hover { border-color: var(--accent); }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .pill {
-      display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px;
-      border-radius: 999px; margin-bottom: 10px;
+      display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 9px;
+      border-radius: 999px; margin-bottom: 10px; align-self: flex-start;
     }
     .pill.mit { background: rgba(63,185,80,0.14); color: var(--green); border: 1px solid rgba(63,185,80,0.4); }
     .pill.gpl { background: rgba(210,153,34,0.14); color: var(--amber); border: 1px solid rgba(210,153,34,0.4); }
     .pill.pro { background: rgba(163,113,247,0.14); color: var(--purple); border: 1px solid rgba(163,113,247,0.4); }
     .muted { color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; }
     pre {
       background: #0b0f14; border: 1px solid var(--border); border-radius: 8px;
@@ -115,27 +164,31 @@
     footer {
       border-top: 1px solid var(--border); padding: 28px 0 42px; color: var(--muted); font-size: 0.9rem;
     }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
     [data-zh] { display: none; }
     body.zh [data-en] { display: none; }
     body.zh [data-zh] { display: revert; }
-    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh], body.zh em[data-zh] { display: inline; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap nav">
       <div class="brand">
+        <img class="brand-icon" src="favicon.svg" alt="PlyFS logo" width="24" height="24">
         <span>PlyFS</span>
-        <span class="badge">v0.2.0 / Pure MIT Core</span>
+        <span class="badge">v0.2.0 / MIT Core</span>
       </div>
       <nav class="nav-links">
         <a href="#scenarios"><span data-en>Use Cases</span><span data-zh>场景直达</span></a>
         <a href="#install"><span data-en>Install</span><span data-zh>安装</span></a>
-        <a href="#editions"><span data-en>Editions</span><span data-zh>版本边界</span></a>
-        <a href="#formats"><span data-en>28+ Engines</span><span data-zh>28+ 引擎</span></a>
-        <a href="https://github.com/plyfs/plyfs/releases"><span data-en>Releases</span><span data-zh>下载</span></a>
+        <a href="#editions"><span data-en>Licenses</span><span data-zh>许可边界</span></a>
+        <a href="#formats"><span data-en>Engines</span><span data-zh>引擎与平台</span></a>
+        <a href="https://github.com/plyfs/plyfs/discussions/2"><span data-en>Vote</span><span data-zh>路线投票</span></a>
+        <a href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0"><span data-en>Releases</span><span data-zh>下载</span></a>
         <a href="https://github.com/plyfs/plyfs">GitHub</a>
-        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+        <button class="lang-btn" id="langBtn" type="button">中文</button>
       </nav>
     </div>
   </header>
@@ -143,19 +196,39 @@
   <main class="wrap">
     <section class="hero">
       <h1>
-        <span data-en>Cross-Platform Multi-FS VFS &amp; Zero-Extract Archive / Disk-Image Mounter</span>
-        <span data-zh>全平台多文件系统 VFS：压缩包与磁盘镜像免解压直挂</span>
+        <span data-en>Mount Archives, Disk Images &amp; Freeze-Dried Games Like Folders</span>
+        <span data-zh>免解压，把压缩包、镜像与冻干游戏直接挂成文件夹</span>
       </h1>
       <p class="lead">
-        <span data-en>Unified <code>plyfs</code> CLI + pure-MIT portable C++17 VFS SDK with Windows FUSE (<code>ProjFS</code> / <code>WinFsp</code> / <code>Dokany</code>), Linux <code>FUSE3</code>, and macOS support — mount ZIP/TAR/ISO/DMG/QCOW2/VHDX/APFS/Ext4/SquashFS &amp; 28+ formats out of the box, 20M libFuzzer hardened.</span>
-        <span data-zh>统一 <code>plyfs</code> CLI + 纯 MIT 全平台 C++17 VFS 抽象层，原生支持 Windows FUSE（<code>ProjFS</code> / <code>WinFsp</code> / <code>Dokany</code>）、Linux <code>FUSE3</code> 与 macOS —— 免解压直接挂载压缩包、ISO、DMG、QCOW2、VHDX、APFS、Ext4、SquashFS 等 28+ 格式，经过 2,000 万次 libFuzzer 扫雷。</span>
+        <span data-en>Zero-unpack mounting powered by a pure-MIT C++17 VFS core across Windows (<code>Dokany 2</code> / <code>ProjFS</code> / <code>WinFsp</code>), Linux (<code>FUSE3</code>), and macOS SDK — cascading straight through ZIP, DwarFS, Android <code>super.img</code>, DMG, QCOW2, VHDX, APFS, Ext4, EROFS, SquashFS &amp; 28+ formats.</span>
+        <span data-zh>纯 MIT 跨平台 C++17 VFS 核心，统一驱动 Windows（<code>Dokany 2</code> / <code>ProjFS</code> / <code>WinFsp</code>）、Linux（<code>FUSE3</code>）与 macOS SDK —— 免解压按需穿透挂载 ZIP、DwarFS 游戏包、Android <code>super.img</code>、DMG、QCOW2、VHDX、APFS、Ext4、EROFS 等 28+ 格式。</span>
       </p>
       <div class="cta-row">
-        <a class="btn primary" href="#install"><span data-en>Quick Install</span><span data-zh>一键安装</span></a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases"><span data-en>Download v0.2.0</span><span data-zh>下载 v0.2.0</span></a>
-        <a class="btn" href="#scenarios"><span data-en>Browse Use Cases</span><span data-zh>按场景浏览</span></a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/discussions"><span data-en>Roadmap Vote</span><span data-zh>路线投票</span></a>
+        <a class="btn primary" href="#install"><span data-en>Quick Install</span><span data-zh>10 秒安装</span></a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0"><span data-en>Download v0.2.0</span><span data-zh>下载 v0.2.0</span></a>
+        <a class="btn" href="#scenarios"><span data-en>Browse Use Cases</span><span data-zh>按场景直达</span></a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/2"><span data-en>Roadmap Vote</span><span data-zh>参与路线投票</span></a>
       </div>
+
+      <div class="metrics-strip">
+        <div class="metric">
+          <div class="metric-val green">0 B</div>
+          <div class="metric-label"><span data-en>Disk writes during read (Dokany)</span><span data-zh>读盘零落盘写入（Dokany 首选）</span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-val blue">28+</div>
+          <div class="metric-label"><span data-en>Filesystems &amp; container engines</span><span data-zh>级联容器与文件系统引擎</span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">20M</div>
+          <div class="metric-label"><span data-en>Clang libFuzzer runs, 0 crashes</span><span data-zh>次 libFuzzer 模糊测试 0 崩溃</span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">MIT + GPL</div>
+          <div class="metric-label"><span data-en>Pure MIT core, isolated GPL plugins</span><span data-zh>纯 MIT 核心与 GPL 物理隔离</span></div>
+        </div>
+      </div>
+
       <div class="demo-frame">
         <picture>
           <source srcset="assets/demo-wave1.webp" type="image/webp">
@@ -170,64 +243,75 @@
         <span data-zh>按场景直达（专为你的工作流定制）</span>
       </h2>
       <p class="muted" style="margin-top:-8px; margin-bottom:18px;">
-        <span data-en>One lightweight VFS core, tailored entry pages with real examples, one-line install commands, and benchmarks.</span>
-        <span data-zh>同一套轻量 VFS 内核，按具体使用场景提供开箱案例、一键命令、实测对比与技术原理。</span>
+        <span data-en>One lightweight VFS core, tailored entry pages with real examples, one-line install commands, and verified benchmarks.</span>
+        <span data-zh>同一套轻量 VFS 内核，按具体场景提供开箱案例、一键命令、实测对比与技术原理。</span>
       </p>
       <div class="grid-3">
-        <div class="card">
+        <a class="card scenario-card" href="gaming/">
           <span class="pill mit"><span data-en>Ready in v0.2.0</span><span data-zh>v0.2.0 已就绪</span></span>
-          <h3 style="margin-top:0;"><a href="gaming/"><span data-en>Gaming &amp; Modpack Zero-Extract Mount</span><span data-zh>大游戏与 Mod 整合包免解压挂载</span></a></h3>
-          <p class="muted" style="font-size:0.9rem;">
-            <span data-en>Compress 300+ GB games or modpacks into <code>.dwarfs</code>, mount read-only with zero disk writes (Dokany) and COW saves.</span>
-            <span data-zh>把数百 GB 大游戏或整合包冻干为 <code>.dwarfs</code>，Dokany 严格 0 落盘直挂运行，存档/微调走 COW 自动隔离。</span>
+          <h3><span data-en>Gaming &amp; Modpack Zero-Extract Mount</span><span data-zh>大游戏与 Mod 整合包冻干直挂</span></h3>
+          <p class="muted">
+            <span data-en>Compress 300+ GB games or modpacks into <code>.dwarfs</code>, mount read-only with strictly 0 B disk writes (Dokany) and automatic idle page-out.</span>
+            <span data-zh>把数百 GB 大游戏或整合包冻干为 <code>.dwarfs</code>，Dokany 严格 0 B 落盘直挂运行，空闲自动退页 -98.7%。</span>
           </p>
-          <pre><code>plyfs mount EUV-fast.dwarfs</code></pre>
-        </div>
-        <div class="card">
+          <pre><code>plyfs mount MyGame.dwarfs</code></pre>
+          <span class="card-cta"><span data-en>Benchmarks &amp; setup -&gt;</span><span data-zh>查看实测与教程 -&gt;</span></span>
+        </a>
+
+        <a class="card scenario-card" href="android/">
           <span class="pill mit"><span data-en>Ready in v0.2.0</span><span data-zh>v0.2.0 已就绪</span></span>
-          <h3 style="margin-top:0;"><a href="android/"><span data-en>Android ROM &amp; super.img Unpack-Free Mount</span><span data-zh>Android 刷机包 / super.img 免解包直挂</span></a></h3>
-          <p class="muted" style="font-size:0.9rem;">
+          <h3><span data-en>Android ROM &amp; super.img Mount</span><span data-zh>Android 刷机包 / super.img 免解包直挂</span></h3>
+          <p class="muted">
             <span data-en>Mount Android Sparse, <code>super.img</code>, EROFS, Ext4, and F2FS directly on Windows &amp; Linux without <code>simg2img</code>, <code>lpunpack</code>, or root.</span>
-            <span data-zh>无需 <code>simg2img</code> / <code>lpunpack</code> 或 <code>sudo</code>，纯 MIT 解析器直接穿透挂载 <code>super.img</code> 内 EROFS/Ext4/F2FS 分区。</span>
+            <span data-zh>告别 <code>simg2img</code> / <code>lpunpack</code> 与 <code>sudo</code>，纯 MIT 解析器直接穿透挂载 <code>super.img</code> 内 EROFS/Ext4/F2FS 分区。</span>
           </p>
           <pre><code>plyfs inspect super.img</code></pre>
-        </div>
-        <div class="card">
+          <span class="card-cta"><span data-en>Workflow &amp; comparison -&gt;</span><span data-zh>查看方案对比 -&gt;</span></span>
+        </a>
+
+        <a class="card scenario-card" href="sshfs/">
           <span class="pill gpl"><span data-en>Coming in v0.2.1</span><span data-zh>v0.2.1 即将发布</span></span>
-          <h3 style="margin-top:0;"><a href="sshfs/"><span data-en>Driverless SFTP / SSHFS for Windows</span><span data-zh>Windows 免驱现代 SSHFS (sftp://)</span></a></h3>
-          <p class="muted" style="font-size:0.9rem;">
-            <span data-en>Modern replacement for abandoned <code>sshfs-win</code>: zero third-party driver via ProjFS, OpenSSH 9+ compatible, no ghost drives.</span>
-            <span data-zh>替代停更多年的 <code>sshfs-win</code>：基于 ProjFS 免装内核驱动，原生兼容现代 OpenSSH 9+，告别断网僵尸盘符。</span>
+          <h3><span data-en>Driverless SFTP / SSHFS for Windows</span><span data-zh>Windows 免驱现代 SSHFS (sftp://)</span></h3>
+          <p class="muted">
+            <span data-en>Modern replacement for abandoned <code>sshfs-win</code>: zero third-party kernel driver via ProjFS, OpenSSH 9.2+ ready, no zombie drive letters.</span>
+            <span data-zh>替代停更多年的 <code>sshfs-win</code>：基于 ProjFS 免装内核驱动，兼容现代 OpenSSH 9.2+，告别断网僵尸盘符。</span>
           </p>
           <pre><code>plyfs mount sftp://user@host/app ./mnt</code></pre>
-        </div>
-        <div class="card">
+          <span class="card-cta"><span data-en>Preview &amp; vote on RFC -&gt;</span><span data-zh>查看预告并投票 -&gt;</span></span>
+        </a>
+
+        <a class="card scenario-card" href="agents/">
           <span class="pill pro"><span data-en>Roadmap Preview</span><span data-zh>Roadmap 预告</span></span>
-          <h3 style="margin-top:0;"><a href="agents/"><span data-en>CowGit &amp; Parallel AI Agent CoW Sandboxes</span><span data-zh>CowGit / 并行 AI Agent 零拷贝沙盒</span></a></h3>
-          <p class="muted" style="font-size:0.9rem;">
-            <span data-en>Instant CoW workspaces sharing <code>node_modules</code> across parallel coding agents with 1-second filesystem rollback and MCP tools.</span>
-            <span data-zh>多 AI 编程 Agent 零拷贝共享 <code>node_modules</code> 与构建缓存，1 秒文件系统级时光机回滚，支持 MCP 接入。</span>
+          <h3><span data-en>CowGit &amp; Parallel AI Agent Sandboxes</span><span data-zh>CowGit / 并行 AI Agent 零拷贝沙盒</span></h3>
+          <p class="muted">
+            <span data-en>Zero-copy CoW workspaces sharing <code>node_modules</code> / <code>target</code> / <code>.venv</code> on Windows NTFS with 1s filesystem rollback &amp; MCP tools.</span>
+            <span data-zh>多 AI 编程 Agent 零拷贝共享依赖目录与构建缓存，1 秒文件系统级时光机回滚，规划支持 MCP 接入。</span>
           </p>
-          <pre><code>plyfs sandbox spawn --share node_modules</code></pre>
-        </div>
-        <div class="card">
+          <pre><code>plyfs sandbox create ./my-repo --tag agent-a</code></pre>
+          <span class="card-cta"><span data-en>Architecture &amp; vote -&gt;</span><span data-zh>查看架构并投票 -&gt;</span></span>
+        </a>
+
+        <a class="card scenario-card" href="archive-mount/">
           <span class="pill mit"><span data-en>Ready in v0.2.0</span><span data-zh>v0.2.0 已就绪</span></span>
-          <h3 style="margin-top:0;"><a href="archive-mount/"><span data-en>Zero-Extract Archives &amp; Disk Images</span><span data-zh>压缩包与虚拟机磁盘级联直挂</span></a></h3>
-          <p class="muted" style="font-size:0.9rem;">
+          <h3><span data-en>Zero-Extract Archives &amp; Disk Images</span><span data-zh>压缩包与虚拟机磁盘级联直挂</span></h3>
+          <p class="muted">
             <span data-en>Cascade through <code>HTTP Range -&gt; QCOW2/VHDX/DMG -&gt; GPT -&gt; APFS/Ext4/ISO/WIM/ZIP</code> on demand without temp-disk bloat.</span>
             <span data-zh>按需级联穿透 <code>HTTP Range -&gt; QCOW2/VHDX/DMG -&gt; GPT -&gt; APFS/Ext4/ISO/WIM/ZIP</code>，零临时盘占用。</span>
           </p>
           <pre><code>plyfs mount disk.qcow2#part=1 ./mnt</code></pre>
-        </div>
-        <div class="card">
+          <span class="card-cta"><span data-en>Cascade guide &amp; demo -&gt;</span><span data-zh>查看级联穿透指南 -&gt;</span></span>
+        </a>
+
+        <a class="card scenario-card" href="windows-fuse/">
           <span class="pill mit"><span data-en>Ready in v0.2.0</span><span data-zh>v0.2.0 已就绪</span></span>
-          <h3 style="margin-top:0;"><a href="windows-fuse/"><span data-en>Windows FUSE &amp; C++17 / C11 VFS SDK</span><span data-zh>Windows FUSE 统一层与跨平台 VFS SDK</span></a></h3>
-          <p class="muted" style="font-size:0.9rem;">
+          <h3><span data-en>Windows FUSE &amp; C++17 / C11 VFS SDK</span><span data-zh>Windows FUSE 统一层与跨平台 VFS SDK</span></h3>
+          <p class="muted">
             <span data-en>Write one <code>PosixFsOps</code> engine and run across Dokany 2, ProjFS, WinFsp, and Linux FUSE3 with clean MIT/GPL isolation.</span>
             <span data-zh>一次实现 <code>PosixFsOps</code>，无缝运行于 Dokany 2、ProjFS、WinFsp 与 Linux FUSE3，MIT/GPL 边界清晰。</span>
           </p>
           <pre><code>find_package(plyfs REQUIRED CONFIG)</code></pre>
-        </div>
+          <span class="card-cta"><span data-en>Frontend matrix &amp; SDK -&gt;</span><span data-zh>查看引擎对比与 SDK -&gt;</span></span>
+        </a>
       </div>
     </section>
 
@@ -238,21 +322,22 @@
       </h2>
       <div class="card">
         <div class="tabs" id="installTabs">
-          <button class="tab active" type="button" data-cmd="irm https://plyfs.github.io/install.ps1 | iex">Windows (PowerShell)</button>
+          <button class="tab active" type="button" data-cmd="irm https://plyfs.github.io/install.ps1 | iex">Windows (Pure MIT)</button>
+          <button class="tab" type="button" data-cmd="&amp; ([scriptblock]::Create((irm https://plyfs.github.io/install.ps1))) -WithGplPlugins">Windows Full-GPL (DwarFS/Dokany)</button>
+          <button class="tab" type="button" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket &amp;&amp; scoop install plyfs">Windows (Scoop)</button>
           <button class="tab" type="button" data-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux (FUSE3)</button>
-          <button class="tab" type="button" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket && scoop install plyfs">Windows (Scoop)</button>
           <button class="tab" type="button" data-cmd="sudo apt install ./plyfs_0.2.0_amd64.deb">Ubuntu / Debian (.deb)</button>
           <button class="tab" type="button" data-cmd="sudo dnf install ./plyfs-0.2.0-1.x86_64.rpm">RHEL / Fedora (.rpm)</button>
           <button class="tab" type="button" data-cmd="sudo apk add --allow-untrusted ./plyfs-0.2.0-x86_64.apk">Alpine (.apk)</button>
-          <button class="tab" type="button" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build">macOS / From Source</button>
+          <button class="tab" type="button" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build">macOS / From Source</button>
         </div>
         <div class="cmd-box">
           <code id="installCmd">irm https://plyfs.github.io/install.ps1 | iex</code>
           <button class="copy-btn" id="copyBtn" type="button">Copy</button>
         </div>
         <p class="muted" style="margin: 12px 0 0; font-size: 0.88rem;">
-          <span data-en>Both installers verify SHA-256 checksums before unpacking. On Windows, optional Explorer context menu (<code>-RegisterShell</code>) and copyleft plugins (<code>-WithGplPlugins</code>) are opt-in. Run <code>plyfs doctor</code> to check Windows ProjFS status.</span>
-          <span data-zh>一键脚本强制校验 SHA-256 校验和；Windows 版可选传入 <code>-RegisterShell</code>（右键菜单）或 <code>-WithGplPlugins</code>（单独拉取开源 GPL/LGPL 插件包）。安装后运行 <code>plyfs doctor</code> 即可检查 Windows ProjFS 状态。</span>
+          <span data-en>Both scripts verify SHA-256 checksums before unpacking. Need <code>.dwarfs</code> gaming mounts or Dokany/WinFsp? Pick the <strong>Windows Full-GPL</strong> tab (or add <code>-RegisterShell</code> for Explorer menus). If your terminal cannot reach <code>github.io</code>, download <code>plyfs-setup-0.2.0-x64.exe</code> or offline <code>.zip</code> packages directly from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">GitHub Releases</a>.</span>
+          <span data-zh>一键脚本强制校验 SHA-256 校验和；需要挂载 <code>.dwarfs</code> 游戏包或 Dokany/WinFsp 时请选 <strong>Windows Full-GPL</strong> 标签页（可追加 <code>-RegisterShell</code> 注册右键菜单）。若终端无法直连 <code>github.io</code>，可直接通过浏览器从 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">GitHub Releases</a> 下载 <code>plyfs-setup-0.2.0-x64.exe</code> 或离线 <code>.zip</code> 整包。</span>
         </p>
       </div>
     </section>
@@ -264,9 +349,9 @@
       </h2>
       <div class="grid-3">
         <div class="card">
-          <span class="pill mit">MIT · Permissive</span>
+          <span class="pill mit">MIT / Permissive</span>
           <h3 style="margin-top:0;"><code>plyfs</code> Open Source (MIT)</h3>
-          <p class="muted">
+          <p class="muted" style="margin-bottom:0;">
             <span data-en>Core VFS SDK, unified <code>plyfs</code> CLI, Windows ProjFS / Linux FUSE3, and 25+ MIT engines in <a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>. Safe for commercial embedding with zero copyleft code.</span>
             <span data-zh>纯 MIT VFS 抽象层、统一 CLI、Windows ProjFS / Linux FUSE3 与 25+ 纯 MIT 解析引擎（<a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>），商用嵌入零 GPL 传染顾虑。</span>
           </p>
@@ -274,17 +359,17 @@
         <div class="card">
           <span class="pill gpl">GPLv3 / GPLv2+ / LGPLv3</span>
           <h3 style="margin-top:0;"><code>plyfs</code> Full Edition</h3>
-          <p class="muted">
-            <span data-en>Optional plugins isolated in <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a> (WinFsp, Dokany 2, static MSVC <code>dwarfs.dll</code>, <code>ntfs-3g</code>, <code>fuse2fs</code>) and assembled only in explicit <code>-full-gpl</code> Releases.</span>
-            <span data-zh>将 WinFsp、Dokany 2、静态 MSVC <code>dwarfs.dll</code>、<code>ntfs-3g</code>、<code>fuse2fs</code> 完全物理隔离至独立仓，仅在明确标注 GPLv3 的全能发行包中按需拼装，主仓无子模块污染。</span>
+          <p class="muted" style="margin-bottom:0;">
+            <span data-en>Optional plugins isolated in <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a> (Dokany 2, WinFsp, self-contained static MSVC <code>dwarfs.dll</code>, <code>ntfs-3g</code>, <code>fuse2fs</code>) and assembled only in explicit <code>-full-gpl</code> Releases.</span>
+            <span data-zh>将 Dokany 2、WinFsp、内置静态 MSVC <code>dwarfs.dll</code>、<code>ntfs-3g</code>、<code>fuse2fs</code> 完全物理隔离至独立仓，仅在明确标注 GPLv3 的全能发行包中按需拼装，主仓无子模块污染。</span>
           </p>
         </div>
         <div class="card">
-          <span class="pill pro">Roadmap · In Development</span>
-          <h3 style="margin-top:0;">Desktop GUI &amp; Solid-Archive Engine</h3>
-          <p class="muted">
-            <span data-en>Graphical mount manager and high-speed random-read indexing for large solid archives (7z / RAR5 / Zstd seekable) are currently under internal development.</span>
-            <span data-zh>图形化桌面挂载管理器及大固实压缩包随机读引擎（7z / RAR5 / Zstd seekable 免解压毫秒定位）正在内部开发中。</span>
+          <span class="pill pro">Roadmap / In Development</span>
+          <h3 style="margin-top:0;"><span data-en>Desktop GUI &amp; Solid-Archive Engine</span><span data-zh>桌面端 GUI 与固实压缩包随机读</span></h3>
+          <p class="muted" style="margin-bottom:0;">
+            <span data-en>Lightweight tray mount manager, <code>sftp://</code> driverless Windows SSHFS (v0.2.1), CowGit sandboxes, and high-speed random-read indexing for large solid archives (7z / RAR5 / Zstd seekable).</span>
+            <span data-zh>规划中的轻量托盘挂载管理、<code>sftp://</code> 免驱 SSHFS（v0.2.1）、CowGit 零拷贝沙盒，以及面向超大固实压缩包（7z / RAR5 / Zstd seekable）的毫秒随机读引擎。</span>
           </p>
         </div>
       </div>
@@ -292,10 +377,10 @@
 
     <section id="formats">
       <h2>
-        <span data-en>Highlights &amp; 14 KB Compound Image Playground</span>
-        <span data-zh>核心能力与 14 KB 复合镜像体验</span>
+        <span data-en>Engines, 14 KB Sample &amp; Platform Readiness</span>
+        <span data-zh>核心引擎、14 KB 示例与 v0.2.0 三端成熟度</span>
       </h2>
-      <div class="card" style="margin-bottom: 16px;">
+      <div class="card card-gap table-wrap">
         <table>
           <thead>
             <tr>
@@ -313,26 +398,28 @@
             <tr>
               <td><span data-en>Filesystems (MIT)</span><span data-zh>文件系统 (MIT)</span></td>
               <td>Apple APFS, Linux Ext2/3/4-ro, EROFS, F2FS, Btrfs, XFS, exFAT, FAT32/16, ISO 9660/Joliet, UDF, Windows WIM, Electron ASAR, SquashFS, Git Pack</td>
-              <td><span data-en>20M total fuzz runs · 0 crashes / 0 UB · RejectEscape symlinks</span><span data-zh>累计 2,000 万次 Fuzz · 0 崩溃/UB</span></td>
+              <td><span data-en>20M total fuzz runs | 0 crashes / 0 UB | RejectEscape symlinks</span><span data-zh>累计 2,000 万次 Fuzz | 0 崩溃 / 0 UB | RejectEscape</span></td>
             </tr>
             <tr>
               <td><span data-en>Optional GPL Plugins</span><span data-zh>可选 GPL 插件</span></td>
-              <td>DwarFS (<code>.dwarfs</code>), NTFS r/w (<code>ntfs-3g</code>), Ext4 r/w (<code>fuse2fs</code>), WinFsp, Dokany 2</td>
-              <td><span data-en>Physically isolated DLL plugins</span><span data-zh>独立插件目录与声明清单</span></td>
+              <td>DwarFS (<code>.dwarfs</code> + static <code>dwarfs.dll</code>), NTFS r/w (<code>ntfs-3g</code>), Ext4 r/w (<code>fuse2fs</code>), Dokany 2, WinFsp</td>
+              <td><span data-en>Physically isolated DLL plugins &amp; manifest</span><span data-zh>独立插件目录与签名清单校验</span></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="card">
+
+      <div class="card card-gap">
         <p style="margin-top:0;">
           <span data-en>Try our 14 KB bundled sample (<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>: <code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>):</span>
           <span data-zh>用仓内仅 14 KB 的复合示例镜像（<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>：<code>QCOW2 v3 -&gt; GPT -&gt; ISO9660</code>）两行命令直穿挂载：</span>
         </p>
-        <pre><code>plyfs inspect demo-qcow2-iso.qcow2                        # Windows (zero driver needed)
+        <pre><code>plyfs inspect demo-qcow2-iso.qcow2                        # Inspect partitions (zero driver)
 plyfs mount demo-qcow2-iso.qcow2#part=1 C:\mnt\demo --direct   # Windows ProjFS
 plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt         # Linux FUSE3</code></pre>
       </div>
-      <div class="card" style="margin-bottom: 16px;">
+
+      <div class="card card-gap table-wrap">
         <h3 style="margin-top:0;">
           <span data-en>Platform Readiness (v0.2.0)</span>
           <span data-zh>v0.2.0 三端成熟度说明</span>
@@ -364,32 +451,36 @@ plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt         # Linux FUSE3</co
           </tbody>
         </table>
       </div>
+
       <div class="card">
-        <h3 style="margin-top:0;">Release verification &amp; Code signing policy</h3>
+        <h3 style="margin-top:0;">
+          <span data-en>Release Verification &amp; Code Signing Policy</span>
+          <span data-zh>发行校验与代码签名说明</span>
+        </h3>
         <p class="muted" style="margin-bottom:0;">
-          All official release archives and installers are built publicly on GitHub Actions from tagged commits and ship with verified <code>.sha256</code> sidecars.
-          <em>Windows binaries are currently unsigned (SmartScreen may show an "Unknown publisher" notice on first run; verify checksums or build from source).</em><br>
-          <strong>Team roles:</strong> Committers &amp; reviewers (<a href="https://github.com/orgs/plyfs/people">PlyFS Members</a>) · Approvers (<a href="https://github.com/orgs/plyfs/people?query=role%3Aowner">PlyFS Owners</a>).<br>
-          <strong>Privacy policy:</strong> This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-          See <a href="https://github.com/plyfs/plyfs/blob/main/SECURITY.md#code-signing--release-verification-policy">Security &amp; Release Verification Policy</a>.
+          <span data-en>All official release archives and installers are built publicly on GitHub Actions from tagged commits and ship with verified <code>.sha256</code> sidecars. <em>Windows binaries are currently unsigned (SmartScreen may show an "Unknown publisher" notice on first run; verify checksums or build from source).</em><br>
+          <strong>Team roles:</strong> Committers &amp; reviewers (<a href="https://github.com/orgs/plyfs/people">PlyFS Members</a>) | Approvers (<a href="https://github.com/orgs/plyfs/people?query=role%3Aowner">PlyFS Owners</a>).<br>
+          <strong>Privacy policy:</strong> This program does not transmit any data over the network unless explicitly requested by the user (e.g., <code>--allow-remote</code> or opt-in plugin downloads). See <a href="https://github.com/plyfs/plyfs/blob/main/SECURITY.md#code-signing--release-verification-policy">Security &amp; Release Verification Policy</a>.</span>
+          <span data-zh>所有官方发行压缩包与安装器均在 GitHub Actions 从已打标提交公开构建，并附带 <code>.sha256</code> 校验文件。<em>当前 Windows 二进制尚未购买商业代码签名证书（首次运行可能触发 SmartScreen 未知发布者提示，可核对 SHA-256 或自行从源码构建）。</em><br>
+          <strong>维护者角色：</strong>提交与评审成员（<a href="https://github.com/orgs/plyfs/people">PlyFS Members</a>） | 发布审批（<a href="https://github.com/orgs/plyfs/people?query=role%3Aowner">PlyFS Owners</a>）。<br>
+          <strong>隐私声明：</strong>除用户显式发起的网络操作（如 <code>--allow-remote</code> 远程镜像探测或勾选在线下载插件）外，程序不会向任何外部服务器发送数据。详见 <a href="https://github.com/plyfs/plyfs/blob/main/SECURITY.md#code-signing--release-verification-policy">安全与发行校验策略</a>。</span>
         </p>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap">
-      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-        <div>PlyFS Contributors | MIT License (Core &amp; Backends)</div>
-        <div>
-          <a href="gaming/">Gaming</a> |
-          <a href="android/">Android ROM</a> |
-          <a href="sshfs/">SSHFS</a> |
-          <a href="agents/">AI Agents</a> |
-          <a href="windows-fuse/">Windows FUSE</a> |
-          <a href="archive-mount/">Archive Mount</a> |
-          <a href="https://github.com/plyfs/plyfs">GitHub</a>
-        </div>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | MIT License (Core &amp; Backends)</div>
+      <div class="footer-links">
+        <a href="gaming/">Gaming</a>
+        <a href="android/">Android</a>
+        <a href="sshfs/">SSHFS</a>
+        <a href="agents/">AI Agents</a>
+        <a href="windows-fuse/">Windows FUSE</a>
+        <a href="archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs/discussions/2">Discussions</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>
@@ -399,6 +490,32 @@ plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt         # Linux FUSE3</co
       var tabs = document.querySelectorAll('#installTabs .tab');
       var cmdEl = document.getElementById('installCmd');
       var copyBtn = document.getElementById('copyBtn');
+      var langBtn = document.getElementById('langBtn');
+
+      function applyLang(isZh) {
+        document.body.classList.toggle('zh', isZh);
+        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        if (langBtn) {
+          langBtn.textContent = isZh ? 'English' : '中文';
+        }
+        if (copyBtn) {
+          copyBtn.textContent = isZh ? '复制' : 'Copy';
+        }
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem('plyfs_lang'); } catch (e) {}
+      var initialZh = saved ? (saved === 'zh') : !!(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
+      applyLang(initialZh);
+
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          var nextZh = !document.body.classList.contains('zh');
+          applyLang(nextZh);
+          try { localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en'); } catch (e) {}
+        });
+      }
+
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
           tabs.forEach(function (t) { t.classList.remove('active'); });
@@ -406,22 +523,37 @@ plyfs mount demo-qcow2-iso.qcow2#part=1 /tmp/plyfs-mnt         # Linux FUSE3</co
           cmdEl.textContent = tab.getAttribute('data-cmd');
         });
       });
-      copyBtn.addEventListener('click', function () {
-        var text = cmdEl.textContent;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            copyBtn.textContent = 'Copied!';
-            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
-          });
-        }
-      });
-      var langBtn = document.getElementById('langBtn');
-      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
-        document.body.classList.add('zh');
+
+      function fallbackCopy(text, done) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand('copy')) { done(); }
+        } catch (e) {}
+        document.body.removeChild(ta);
       }
-      langBtn.addEventListener('click', function () {
-        document.body.classList.toggle('zh');
-      });
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var text = cmdEl.textContent.trim();
+          function done() {
+            var isZh = document.body.classList.contains('zh');
+            copyBtn.textContent = isZh ? '已复制' : 'Copied!';
+            setTimeout(function () {
+              copyBtn.textContent = document.body.classList.contains('zh') ? '复制' : 'Copy';
+            }, 1500);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+          } else {
+            fallbackCopy(text, done);
+          }
+        });
+      }
     })();
   </script>
 </body>
