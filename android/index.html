@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlyFS Android — Mount super.img, Sparse, EROFS, Ext4 &amp; F2FS Without Unpacking</title>
+  <meta name="description" content="Inspect and mount Android super.img, Sparse images, EROFS, Ext4, and F2FS partitions directly on Windows (ProjFS) or Linux FUSE3 with a pure-MIT, 20M-fuzzed core.">
+  <meta name="keywords" content="android super.img mount, erofs windows, sparse image mount, lpunpack alternative, simg2img alternative, ext4 f2fs windows, plyfs">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #39c5cf;
+      --link: #58a6ff;
+      --green: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .prose { max-width: 68ch; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 58px; gap: 16px; padding: 8px 0; flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand a { color: var(--text); }
+    .status-tag {
+      font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 4px;
+      border: 1px solid rgba(57, 197, 207, 0.45); color: var(--accent);
+      background: rgba(57, 197, 207, 0.12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem); line-height: 1.2;
+      margin: 14px 0 12px; letter-spacing: -0.02em; color: var(--text);
+    }
+    .hero p.lead {
+      max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
+    }
+    .cmd-stack { display: grid; gap: 10px; max-width: 820px; margin-bottom: 22px; }
+    .cmd-box {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto;
+    }
+    .cmd-box pre {
+      margin: 0; color: #c9d1d9; font-size: 0.9rem; line-height: 1.55; white-space: pre;
+    }
+    .copy-btn {
+      flex-shrink: 0; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px;
+      cursor: pointer; font-size: 0.8rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block; padding: 9px 16px; border-radius: 6px;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: #1b7c83; border-color: #39c5cf; color: #ffffff; }
+    .btn.primary:hover { background: #26979f; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 1.4rem; margin: 0 0 14px; color: var(--text); }
+    h3 { font-size: 1.08rem; margin: 0 0 10px; color: var(--text); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px; margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .accent-cell { color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    .notice {
+      border-left: 3px solid var(--accent); background: var(--surface);
+      padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <a href="../">PlyFS</a>
+        <span class="status-tag">v0.2.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/" aria-current="page">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="status-tag">Ready in v0.2.0</span>
+      <h1>
+        <span data-en>Mount Android super.img, Sparse, EROFS, Ext4 &amp; F2FS Without Unpacking</span>
+        <span data-zh>Android ROM / super.img / EROFS / Ext4 / F2FS 免解包直挂</span>
+      </h1>
+      <p class="lead">
+        <span data-en>Stop burning 3x disk space on simg2img, lpunpack, and sudo mount -o loop inside a VM. PlyFS inspects and mounts Android dynamic partitions directly on Windows (driverless ProjFS) and Linux FUSE3 with zero GPL plugins and zero admin/root privileges.</span>
+        <span data-zh>告别 simg2img + lpunpack + Linux sudo mount -o loop 消耗数倍临时空间与 WSL 折腾。PlyFS 纯 MIT 核心原生直穿 Android Sparse、super 动态分区及 EROFS/Ext4/F2FS，Windows 免驱直挂、Linux FUSE3 无 sudo 直挂。</span>
+      </p>
+
+      <div class="cmd-stack">
+        <div class="cmd-box">
+          <pre><code>plyfs inspect super.img
+plyfs mount super.img#part=1 C:\mnt\android --direct
+plyfs mount super.img#part=1 /tmp/android-mnt
+plyfs inspect https://example.com/firmware.img --allow-remote</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+        <div class="cmd-box">
+          <pre><code>irm https://plyfs.github.io/install.ps1 | iex</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases">
+          <span data-en>Download v0.2.0 (Pure MIT)</span>
+          <span data-zh>下载 v0.2.0（纯 MIT 核心）</span>
+        </a>
+        <a class="btn" href="../#install">
+          <span data-en>Linux / macOS Install</span>
+          <span data-zh>Linux / macOS 安装命令</span>
+        </a>
+      </div>
+      <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
+        <span data-en>Shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-zh>Shell 一键安装：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+      </p>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Workflow Comparison</span>
+        <span data-zh>传统解包方案 vs PlyFS 对比</span>
+      </h2>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Dimension</span><span data-zh>对比维度</span></th>
+              <th><span data-en>PlyFS (v0.2.0 MIT Core)</span><span data-zh>PlyFS（v0.2.0 纯 MIT 核心）</span></th>
+              <th><code>simg2img + lpunpack + mount -o loop</code></th>
+              <th><code>7-Zip</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>Temp disk overhead</span><span data-zh>临时磁盘空间占用</span></td>
+              <td class="accent-cell"><span data-en>0x (on-demand reads)</span><span data-zh>0 倍（按需穿透读取）</span></td>
+              <td>2x - 3x (raw sparse + split partitions)</td>
+              <td>1x - 2x (full extraction to inspect)</td>
+            </tr>
+            <tr>
+              <td><span data-en>Root / WSL / VM required</span><span data-zh>是否需要 root / WSL / 虚拟机</span></td>
+              <td class="accent-cell"><span data-en>No (ProjFS &amp; FUSE3 unprivileged)</span><span data-zh>不需要（Windows ProjFS 免驱，Linux FUSE3 免 sudo）</span></td>
+              <td><span data-en>Yes (Linux kernel loop + sudo)</span><span data-zh>需要（Linux 内核 loop + sudo）</span></td>
+              <td><span data-en>No (GUI extract only)</span><span data-zh>不需要（仅静态解包）</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Cascading container traversal</span><span data-zh>级联容器穿透能力</span></td>
+              <td class="accent-cell">Sparse + super (lp) + EROFS / Ext2-4 / F2FS + HTTP Range</td>
+              <td><span data-en>Manual multi-step CLI pipeline</span><span data-zh>需人工分步拆解后逐个挂载</span></td>
+              <td><span data-en>Limited Ext4; no dynamic lp/EROFS/F2FS mount</span><span data-zh>仅部分 Ext4，不支持动态 lp 与 EROFS/F2FS 挂载</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Fuzz &amp; escape hardening</span><span data-zh>Fuzz 与越狱安全防护</span></td>
+              <td class="accent-cell"><span data-en>1M libFuzzer/parser (20M total, 0 crash) + RejectEscape</span><span data-zh>每解析器 100 万次 libFuzzer（累计 2,000 万次 0 崩溃）+ RejectEscape</span></td>
+              <td><span data-en>Kernel fs attack surface on untrusted ROMs</span><span data-zh>挂载不可信固件直接暴露内核文件系统解析面</span></td>
+              <td><span data-en>Symlink handling varies by archive tool</span><span data-zh>依赖外部工具符号链接策略</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Pure-MIT Parsers, Verification &amp; Security Boundaries</span>
+        <span data-zh>纯 MIT 解析器矩阵、实机验证与安全机制</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-en>Built-in Pure MIT Stack</span><span data-zh>纯 MIT 内置解析栈（无需 GPL 插件）</span></h3>
+          <ul>
+            <li><span data-en><strong>Containers:</strong> Android Sparse images + <code>super.img</code> dynamic partition tables (<code>#part=1</code> addressing).</span><span data-zh><strong>容器层：</strong>Android Sparse 镜像与 <code>super</code> 动态分区表（支持 <code>#part=N</code> 直接寻址）。</span></li>
+            <li><span data-en><strong>Filesystems:</strong> EROFS, Ext2, Ext3, Ext4, and F2FS implemented cleanly in MIT C++17.</span><span data-zh><strong>文件系统层：</strong>纯 MIT C++17 实现的 EROFS、Ext2、Ext3、Ext4 与 F2FS 只读解析器。</span></li>
+            <li><span data-en><strong>Remote inspection:</strong> <code>--allow-remote</code> queries firmware metadata over HTTP Range without downloading the entire ROM.</span><span data-zh><strong>远程按需探测：</strong><code>--allow-remote</code> 通过 HTTP Range 直接列出远程镜像结构，无需全量下载。</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span data-en>Hardened User-Space Safety</span><span data-zh>用户态安全边界与实机验证</span></h3>
+          <ul>
+            <li><span data-en><strong>20M Fuzzing Pass:</strong> Each parser passed 1,000,000 Clang 19 libFuzzer + ASan/UBSan iterations (20M total mutations, 0 crashes, 0 UB).</span><span data-zh><strong>2,000 万次模糊测试：</strong>每个解析器均通过 100 万次 Clang 19 libFuzzer + ASan/UBSan（累计 2,000 万次变异，0 崩溃 / 0 UB）。</span></li>
+            <li><span data-en><strong>RejectEscape Symlink Guard:</strong> Blocks path-traversal symlinks inside untrusted firmware images from escaping the mount root.</span><span data-zh><strong>RejectEscape 越狱拦截：</strong>自动拦截镜像内指向挂载点外部的恶意符号链接，防止目录穿越。</span></li>
+            <li><span data-en><strong>Verified Cross-Platform:</strong> Windows ProjFS needs no third-party driver; Linux FUSE3 verified on real WSL2 Alpine mounts without <code>sudo</code>.</span><span data-zh><strong>实机双端验证：</strong>Windows 走 ProjFS 免装驱动免管理员；Linux FUSE3 已在 WSL2 Alpine 实机完成无 <code>sudo</code> 真实挂载。</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="notice">
+        <span data-en><strong>Remote &amp; Read-Only Boundary:</strong> All Android image parsers run read-only in user space. Remote HTTP Range inspection requires explicit opt-in via <code>--allow-remote</code>.</span>
+        <span data-zh><strong>安全与只读边界：</strong>所有 Android 镜像解析器均在用户态只读运行，不修改原镜像；远程 HTTP Range 访问默认关闭，需显式传入 <code>--allow-remote</code> 开启。</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | Pure MIT Core</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../gaming/">Gaming</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
+        document.body.classList.add('zh');
+      }
+      var langBtn = document.getElementById('langBtn');
+      langBtn.addEventListener('click', function () {
+        document.body.classList.toggle('zh');
+      });
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var box = btn.closest('.cmd-box');
+          var text = box ? box.querySelector('pre, code').textContent.trim() : '';
+          if (text && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = 'Copied!';
+              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

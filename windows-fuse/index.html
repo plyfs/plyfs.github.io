@@ -20,21 +20,22 @@
 </head>
 <body>
   <main class="wrap">
-    <p><a href="https://plyfs.github.io/">← PlyFS Home</a> · <a href="https://github.com/plyfs/plyfs">GitHub (`plyfs/plyfs`)</a></p>
+    <p><a href="https://plyfs.github.io/">← PlyFS Home</a> | <a href="../gaming/">Gaming</a> | <a href="../android/">Android ROM</a> | <a href="../sshfs/">SSHFS</a> | <a href="../agents/">AI Agents</a> | <a href="https://github.com/plyfs/plyfs">GitHub</a></p>
     <h1>Windows FUSE &amp; Multi-FS Virtual Filesystem (`ProjFS` + `WinFsp` + `Dokany 2`)</h1>
     <p style="color:var(--muted);">Mount Apple APFS/DMG, Linux Ext2/Ext4/EROFS/Btrfs/XFS, QCOW2/VHDX, WIM, ISO9660 and archives directly on Windows without extracting files to temp storage.</p>
     <div class="card">
       <h2>3 Windows Mount Frontends Under One MIT Core</h2>
       <ul>
+        <li><strong>Dokany 2 (LGPLv3, Preferred zero-write engine in Full-GPL)</strong>: Strict 0 B disk write for read-only compressed game/archive mounts, with bounded L1/L2 caching and automatic idle memory reclaim.</li>
         <li><strong>ProjFS (MIT, Built-in Windows feature)</strong>: Zero third-party kernel driver install, supports mounting directories directly or via Explorer context menu.</li>
-        <li><strong>WinFsp / Dokany 2 (Optional GPL/LGPL plugins)</strong>: Isolated in <code>plyfs-plugins-gpl</code> for drive-letter (<code>M:\</code>) mounts.</li>
+        <li><strong>WinFsp (Optional GPLv3 plugin)</strong>: Isolated in <code>plyfs-plugins-gpl</code> for drive-letter (<code>M:\</code>) mounts.</li>
       </ul>
       <pre><code>irm https://plyfs.github.io/install.ps1 | iex
 plyfs doctor
 plyfs inspect your-disk-image.qcow2
 plyfs mount your-disk-image.qcow2#part=1 C:\mnt\preview --direct</code></pre>
       <a class="btn" href="https://plyfs.github.io/#install">Install PlyFS</a>
-      <a href="https://github.com/plyfs/plyfs/releases">Download v0.1.1 / .exe Setup / Pre-releases</a>
+      <a href="https://github.com/plyfs/plyfs/releases">Download v0.2.0 / .exe Setup / Full-GPL</a>
     </div>
   </main>
 </body>

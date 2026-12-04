@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlyFS SSHFS — Driverless Modern SFTP Mounting on Windows (Coming in v0.2.1)</title>
+  <meta name="description" content="Coming in PlyFS v0.2.1: mount sftp://user@host/path on Windows without kernel drivers via ProjFS, powered by modern libssh2 and local caching.">
+  <meta name="keywords" content="sshfs-win alternative, windows sshfs, sftp mount windows, projfs sftp, open-ssh 9.2 sshfs, plyfs">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --link: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .prose { max-width: 68ch; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 58px; gap: 16px; padding: 8px 0; flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand a { color: var(--text); }
+    .status-tag {
+      font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 4px;
+      border: 1px solid rgba(88, 166, 255, 0.45); color: var(--accent);
+      background: rgba(88, 166, 255, 0.12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem); line-height: 1.2;
+      margin: 14px 0 12px; letter-spacing: -0.02em; color: var(--text);
+    }
+    .hero p.lead {
+      max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
+    }
+    .cmd-stack { display: grid; gap: 10px; max-width: 780px; margin-bottom: 22px; }
+    .cmd-box {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto;
+    }
+    .cmd-box pre {
+      margin: 0; color: #c9d1d9; font-size: 0.9rem; line-height: 1.55; white-space: pre;
+    }
+    .copy-btn {
+      flex-shrink: 0; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px;
+      cursor: pointer; font-size: 0.8rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block; padding: 9px 16px; border-radius: 6px;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: #1f6feb; border-color: #388bfd; color: #ffffff; }
+    .btn.primary:hover { background: #388bfd; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 1.4rem; margin: 0 0 14px; color: var(--text); }
+    h3 { font-size: 1.08rem; margin: 0 0 10px; color: var(--text); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px; margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .accent-cell { color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    .notice {
+      border-left: 3px solid var(--accent); background: var(--surface);
+      padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <a href="../">PlyFS</a>
+        <span class="status-tag">Coming in v0.2.1</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/" aria-current="page">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="status-tag">Coming in v0.2.1</span>
+      <h1>
+        <span data-en>Driverless Modern SSHFS for Windows (sftp://)</span>
+        <span data-zh>Windows 免驱现代 SSHFS（sftp:// 远程直挂）</span>
+      </h1>
+      <p class="lead">
+        <span data-en>sshfs-win has been unmaintained since 2021, breaks on modern OpenSSH 9.2+ with Connection reset by peer, and leaves zombie drives behind. PlyFS v0.2.1 brings driverless, non-admin ProjFS mounting over modern libssh2 with local read caching.</span>
+        <span data-zh>老牌 sshfs-win 自 2021 年停更，连现代 OpenSSH 9.2+ 频繁报 Connection reset by peer 且断网留僵尸盘符；rclone + WinFsp 需管理员装驱动、配置繁琐。PlyFS v0.2.1 规划以 ProjFS 免驱免管理员方式直挂 sftp://，结合现代 libssh2 与本地缓存。</span>
+      </p>
+
+      <div class="cmd-stack">
+        <div class="cmd-box">
+          <pre><code># v0.2.1 preview syntax (planned)
+plyfs mount sftp://user@host/var/www ./mnt
+# Optional dedicated alias idea for SSHFS-only workflows
+plyfs-sshfs user@host:/var/www ./mnt</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/discussions">
+          <span data-en>Vote &amp; Subscribe for v0.2.1</span>
+          <span data-zh>到 GitHub Discussions 投票并订阅 v0.2.1</span>
+        </a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases">
+          <span data-en>Try Local Engine in v0.2.0</span>
+          <span data-zh>先下载 v0.2.0 体验本地挂载引擎</span>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Landscape Comparison</span>
+        <span data-zh>Windows SSHFS 方案对比</span>
+      </h2>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Capability</span><span data-zh>对比维度</span></th>
+              <th><span data-en>PlyFS sftp:// (Planned v0.2.1)</span><span data-zh>PlyFS sftp://（v0.2.1 规划）</span></th>
+              <th><code>sshfs-win</code></th>
+              <th><code>WinFsp + rclone mount</code></th>
+              <th>Mountain Duck / ExpanDrive</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>Third-party kernel driver</span><span data-zh>第三方内核驱动 / 管理员</span></td>
+              <td class="accent-cell"><span data-en>ProjFS default (zero driver, non-admin); optional Dokany/WinFsp drive letter</span><span data-zh>默认 ProjFS（零第三方驱动、免管理员）；可选 Dokany/WinFsp 盘符</span></td>
+              <td><span data-en>Requires WinFsp + Cygwin layer</span><span data-zh>强制依赖 WinFsp + Cygwin</span></td>
+              <td><span data-en>Requires WinFsp admin install</span><span data-zh>需管理员安装 WinFsp 并配 remote</span></td>
+              <td><span data-en>Desktop installer / driver</span><span data-zh>桌面客户端 + 商业组件</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Modern OpenSSH 9.2+ support</span><span data-zh>现代 OpenSSH 9.2+ 兼容性</span></td>
+              <td class="accent-cell"><span data-en>Modern libssh2 + key/agent auth</span><span data-zh>现代 libssh2 与密钥/Agent 认证</span></td>
+              <td><span data-en>Stalled since 2021; frequent Connection reset by peer</span><span data-zh>2021 年后停更，频发 Connection reset by peer</span></td>
+              <td><span data-en>Supported via Go SSH</span><span data-zh>支持，但参数与排障较重</span></td>
+              <td><span data-en>Supported</span><span data-zh>支持</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Disconnect &amp; cache behavior</span><span data-zh>断网清理与本地缓存</span></td>
+              <td class="accent-cell"><span data-en>Clean unmount + local read-only cache</span><span data-zh>干净退出 + 本地只读缓存</span></td>
+              <td><span data-en>Often leaves zombie drive letters</span><span data-zh>断网易残留僵尸盘符</span></td>
+              <td><span data-en>VFS cache flags needed</span><span data-zh>需手动调优 VFS 缓存参数</span></td>
+              <td><span data-en>Built-in smart cache</span><span data-zh>内置缓存</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>License &amp; cost</span><span data-zh>许可与费用</span></td>
+              <td class="accent-cell"><span data-en>Open source (MIT core)</span><span data-zh>开源（MIT 核心）</span></td>
+              <td><span data-en>Open source (unmaintained)</span><span data-zh>开源（已长期停更）</span></td>
+              <td><span data-en>MIT + GPL/FLOSS driver</span><span data-zh>MIT + GPL/FLOSS 驱动</span></td>
+              <td><span data-en>Paid commercial license</span><span data-zh>需付费商业授权</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Planned Architecture &amp; Maturity Boundary</span>
+        <span data-zh>规划架构与当前成熟度边界</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-en>Engine &amp; Transport Design</span><span data-zh>传输与挂载设计</span></h3>
+          <ul>
+            <li><span data-en><strong>Windows-first ProjFS:</strong> Virtualizes a local folder without installing kernel drivers or requesting admin elevation.</span><span data-zh><strong>Windows 优先 ProjFS：</strong>无需第三方内核驱动、无需管理员权限即可在本地目录挂载。</span></li>
+            <li><span data-en><strong>Optional drive letters:</strong> Plugs into PlyFS's existing Dokany / WinFsp frontends when legacy tools demand <code>Z:\</code>.</span><span data-zh><strong>可选盘符：</strong>老软件强依赖盘符时可复用 PlyFS 既有的 Dokany / WinFsp 前端。</span></li>
+            <li><span data-en><strong>Local read-only cache:</strong> Reuses PlyFS block/metadata caching to cut SFTP round-trip latency on repeated IDE or Explorer scans.</span><span data-zh><strong>本地只读缓存：</strong>复用 PlyFS 缓存层降低资源管理器或 IDE 反复扫描带来的 SFTP 往返延迟。</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span data-en>Why Vote on Discussions</span><span data-zh>为什么先开放讨论与投票</span></h3>
+          <p class="muted" style="margin:0;">
+            <span data-en>We want real community feedback on auth priorities (OpenSSH Pageant/agent, ProxyJump, ~/.ssh/config parsing), read-only vs writable SFTP semantics, and whether a standalone <code>plyfs-sshfs</code> shim should ship alongside the main CLI.</span>
+            <span data-zh>我们希望在 v0.2.1 冻结接口前收集真实需求优先级：<code>~/.ssh/config</code> 与 ProxyJump 支持、SSH Agent 接入、只读/可写 SFTP 默认策略，以及是否提供独立的极简 <code>plyfs-sshfs</code> 别名入口。</span>
+          </p>
+        </div>
+      </div>
+      <div class="notice">
+        <span data-en><strong>Status boundary:</strong> <code>sftp://</code> transport is planned for <strong>v0.2.1</strong> and is not shipped in v0.2.0. The local VFS frontends (ProjFS, WinFsp, Dokany, Linux FUSE3) and 28+ local/HTTP-Range backends are available today in v0.2.0.</span>
+        <span data-zh><strong>成熟度声明：</strong><code>sftp://</code> 远程后端规划在 <strong>v0.2.1</strong> 交付，当前 v0.2.0 尚未包含该命令；本地 VFS 前端（ProjFS / WinFsp / Dokany / Linux FUSE3）与 28+ 格式引擎已在 v0.2.0 落地。</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | v0.2.1 Preview</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
+        document.body.classList.add('zh');
+      }
+      var langBtn = document.getElementById('langBtn');
+      langBtn.addEventListener('click', function () {
+        document.body.classList.toggle('zh');
+      });
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var box = btn.closest('.cmd-box');
+          var text = box ? box.querySelector('pre, code').textContent.trim() : '';
+          if (text && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = 'Copied!';
+              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

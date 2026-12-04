@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlyFS Gaming — Freeze-Dry Large Games &amp; Modpacks with Zero Disk Writes</title>
+  <meta name="description" content="Compress 300-900 GB games and modpacks into DwarFS and mount on Windows with 0 B disk writes via Dokany, automatic idle page-out, and COW overlay support.">
+  <meta name="keywords" content="plyfs, dwarfs, dokany, game compression, compactgui alternative, modpack, zero write mount, windows fuse">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --link: #58a6ff;
+      --amber: #d29922;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .prose { max-width: 68ch; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 58px; gap: 16px; padding: 8px 0; flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand a { color: var(--text); }
+    .status-tag {
+      font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 4px;
+      border: 1px solid rgba(63, 185, 80, 0.45); color: var(--accent);
+      background: rgba(63, 185, 80, 0.12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem); line-height: 1.2;
+      margin: 14px 0 12px; letter-spacing: -0.02em; color: var(--text);
+    }
+    .hero p.lead {
+      max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
+    }
+    .cmd-stack { display: grid; gap: 10px; max-width: 780px; margin-bottom: 22px; }
+    .cmd-box {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto;
+    }
+    .cmd-box pre {
+      margin: 0; color: #c9d1d9; font-size: 0.9rem; line-height: 1.55; white-space: pre;
+    }
+    .copy-btn {
+      flex-shrink: 0; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px;
+      cursor: pointer; font-size: 0.8rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block; padding: 9px 16px; border-radius: 6px;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: #238636; border-color: #2ea043; color: #ffffff; }
+    .btn.primary:hover { background: #2ea043; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 1.4rem; margin: 0 0 14px; color: var(--text); }
+    h3 { font-size: 1.08rem; margin: 0 0 10px; color: var(--text); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px; margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .num-accent { color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    .notice {
+      border-left: 3px solid var(--amber); background: var(--surface);
+      padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <a href="../">PlyFS</a>
+        <span class="status-tag">v0.2.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../gaming/" aria-current="page">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="status-tag">Ready in v0.2.0</span>
+      <h1>
+        <span data-en>Freeze-Dry 300-900 GB Games &amp; Modpacks with Zero Disk Writes</span>
+        <span data-zh>大游戏与 Mod 整合包冻干压缩：零写入免解压直挂开玩</span>
+      </h1>
+      <p class="lead">
+        <span data-en>CompactGUI (LZX) only saves 20-40%, while raw DwarFS on Windows is read-only and hard to set up. PlyFS mounts DwarFS game archives via Dokany with strictly 0 B disk writes, automatic idle page-out, and optional writable COW overlays.</span>
+        <span data-zh>300-900 GB 大型游戏与 Mod 整合包吃爆 SSD，CompactGUI (LZX) 通常只省 20-40%，原生 DwarFS 在 Windows 上配置门槛高且无法微调配置。PlyFS 通过 Dokany 挂载 DwarFS 游戏镜像，实现严格 0 B 磁盘写入、空闲自动退页与可写 COW 叠层。</span>
+      </p>
+
+      <div class="cmd-stack">
+        <div class="cmd-box">
+          <pre><code>mkdwarfs -i D:\Games\MyGame -o MyGame.dwarfs -S 22 --order=path -W 0
+plyfs mount MyGame.dwarfs
+plyfs list
+plyfs unmount --all</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+        <div class="cmd-box">
+          <pre><code id="installCmd">&amp; ([scriptblock]::Create((irm https://plyfs.github.io/install.ps1))) -WithGplPlugins</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases">
+          <span data-en>Download v0.2.0 Full-GPL Bundle</span>
+          <span data-zh>下载 v0.2.0 Full-GPL 整合包</span>
+        </a>
+        <a class="btn" href="../#install">
+          <span data-en>All Install Methods</span>
+          <span data-zh>查看全部安装方式</span>
+        </a>
+      </div>
+      <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
+        <span data-en>Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-zh>Linux / macOS 一键安装：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+      </p>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Verified Real-Game Benchmark (7.578 GiB EUV-fast.dwarfs)</span>
+        <span data-zh>实测数据：7.578 GiB 大型策略游戏 EUV-fast.dwarfs 压测</span>
+      </h2>
+      <p class="muted prose">
+        <span data-en>Measured on a real 7.578 GiB grand-strategy title repacked with <code>mkdwarfs -S 22 --order=path -W 0</code> (4 MiB blocks) under Dokany vs ProjFS and native SSD execution.</span>
+        <span data-zh>测试样本为真实 7.578 GiB 大型策略游戏，使用 <code>mkdwarfs -S 22 --order=path -W 0</code>（4 MiB 块）重打包，对比 Dokany、ProjFS 与原生 SSD 表现。</span>
+      </p>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Metric</span><span data-zh>测试指标</span></th>
+              <th><span data-en>PlyFS + Dokany</span><span data-zh>PlyFS + Dokany 引擎</span></th>
+              <th><span data-en>ProjFS Reference</span><span data-zh>ProjFS 对比</span></th>
+              <th><span data-en>Native SSD</span><span data-zh>原盘直跑</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>Disk writes during read/launch</span><span data-zh>读取与启动期间磁盘写入</span></td>
+              <td class="num-accent">0 B</td>
+              <td>212.98 MiB (64 KiB header read)</td>
+              <td>0 B (already unpacked)</td>
+            </tr>
+            <tr>
+              <td><span data-en>Cold read pass</span><span data-zh>冷读耗时</span></td>
+              <td class="num-accent">4.57s</td>
+              <td>Hydration-bound</td>
+              <td>Baseline</td>
+            </tr>
+            <tr>
+              <td><span data-en>Warm read pass</span><span data-zh>热读耗时</span></td>
+              <td class="num-accent">0.38s</td>
+              <td>Local cache</td>
+              <td>Baseline</td>
+            </tr>
+            <tr>
+              <td><span data-en>Launch to entering game</span><span data-zh>真实游玩从启动到进局</span></td>
+              <td class="num-accent">~4m 30s</td>
+              <td>N/A</td>
+              <td>~4m 00s (+~30s)</td>
+            </tr>
+            <tr>
+              <td><span data-en>Idle memory page-out &amp; L2 balance</span><span data-zh>空闲自动退页与内存记账</span></td>
+              <td class="num-accent">-98.7% (l2_os_alloc == l2_os_free)</td>
+              <td>OS page cache</td>
+              <td>OS page cache</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Positioning, Architecture &amp; License Boundary</span>
+        <span data-zh>定位边界、技术原理与许可证隔离</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-en>Complementary to MO2 / Vortex</span><span data-zh>与 MO2 / Vortex 互补，而非替代</span></h3>
+          <p class="muted" style="margin:0;">
+            <span data-en>Mod Organizer 2 (MO2) and Vortex excel at managing active load orders and per-mod conflicts. PlyFS targets freeze-drying finalized large modpacks and archival single-player titles so the base package stays read-only, tamper-resistant, and instantly rollback-ready without unpacking onto your SSD.</span>
+            <span data-zh>Mod Organizer 2 (MO2) 与 Vortex 擅长动态调整加载顺序和文件冲突；PlyFS 则与它们互补，专注把大型成品整合包或单机游戏冻干压缩、免解压直挂运行，既保护原包只读不损坏，也方便配置微调后快速回滚。</span>
+          </p>
+        </div>
+        <div class="card">
+          <h3><span data-en>Why Dokany + Full-GPL Bundle</span><span data-zh>为什么需要 Full-GPL 包与 Dokany</span></h3>
+          <ul>
+            <li><span data-en><strong>Zero hydration writes:</strong> Dokany serves reads directly from memory blocks instead of hydrating files onto NTFS like ProjFS.</span><span data-zh><strong>零落盘水合：</strong>Dokany 直接在内存块服务读取请求，避免 ProjFS 读文件头即落盘水合的额外写入。</span></li>
+            <li><span data-en><strong>Static MSVC dwarfs.dll:</strong> Included inside the v0.2.0 Full-GPL / GPL plugin bundle; core <code>plyfs</code> remains pure MIT.</span><span data-zh><strong>静态 MSVC dwarfs.dll：</strong>随 v0.2.0 Full-GPL / GPL 插件包物理隔离分发，核心 <code>plyfs</code> 保持纯 MIT。</span></li>
+            <li><span data-en><strong>Idle memory release:</strong> Unused decompressed blocks automatically page out (-98.7%) with <code>l2_os_alloc == l2_os_free</code>.</span><span data-zh><strong>空闲退页：</strong>游戏后台或空闲后自动释放解压块（-98.7%），满足 <code>l2_os_alloc == l2_os_free</code>。</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="notice">
+        <span data-en><strong>Scope note:</strong> DwarFS compression and Dokany mount plugins live in the Full-GPL distribution due to upstream DwarFS GPLv3 and Dokany LGPLv3 licensing. Designed for owned or authorized game and application libraries.</span>
+        <span data-zh><strong>边界说明：</strong>因上游 DwarFS（GPLv3）与 Dokany（LGPLv3）协议要求，DwarFS 游戏直挂需下载 v0.2.0 Full-GPL 发行包。仅面向自有或已授权的游戏与应用目录。</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | MIT Core + Isolated GPL Plugins</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
+        document.body.classList.add('zh');
+      }
+      var langBtn = document.getElementById('langBtn');
+      langBtn.addEventListener('click', function () {
+        document.body.classList.toggle('zh');
+      });
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var box = btn.closest('.cmd-box');
+          var text = box ? box.querySelector('pre, code').textContent.trim() : '';
+          if (text && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = 'Copied!';
+              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

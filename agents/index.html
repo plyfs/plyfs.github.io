@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlyFS AI Agents — Zero-Copy CoW Sandboxes &amp; CowGit for Parallel Coding Agents (Roadmap Preview)</title>
+  <meta name="description" content="Roadmap preview for CowGit and PlyFS parallel AI agent sandboxes: 0s zero-copy shared node_modules/.venv/target on Windows NTFS, 1s filesystem rollback, and MCP integration.">
+  <meta name="keywords" content="ai agent sandbox, git worktree alternative, cowgit, claude code worktree, cursor parallel agents, windows reflink, plyfs">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #e3b341;
+      --link: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .prose { max-width: 68ch; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 58px; gap: 16px; padding: 8px 0; flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand a { color: var(--text); }
+    .status-tag {
+      font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 4px;
+      border: 1px solid rgba(227, 179, 65, 0.45); color: var(--accent);
+      background: rgba(227, 179, 65, 0.12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem); line-height: 1.2;
+      margin: 14px 0 12px; letter-spacing: -0.02em; color: var(--text);
+    }
+    .hero p.lead {
+      max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
+    }
+    .cmd-stack { display: grid; gap: 10px; max-width: 780px; margin-bottom: 22px; }
+    .cmd-box {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto;
+    }
+    .cmd-box pre {
+      margin: 0; color: #c9d1d9; font-size: 0.9rem; line-height: 1.55; white-space: pre;
+    }
+    .copy-btn {
+      flex-shrink: 0; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px;
+      cursor: pointer; font-size: 0.8rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block; padding: 9px 16px; border-radius: 6px;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: #9e6a03; border-color: #d29922; color: #ffffff; }
+    .btn.primary:hover { background: #bb8009; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 1.4rem; margin: 0 0 14px; color: var(--text); }
+    h3 { font-size: 1.08rem; margin: 0 0 10px; color: var(--text); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px; margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .accent-cell { color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    .notice {
+      border-left: 3px solid var(--accent); background: var(--surface);
+      padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <a href="../">PlyFS</a>
+        <span class="status-tag">Roadmap Preview</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../agents/" aria-current="page">AI Agents</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="status-tag">Roadmap Preview</span>
+      <h1>
+        <span data-en>Zero-Copy CoW Sandboxes for Parallel AI Coding Agents (CowGit)</span>
+        <span data-zh>CowGit：面向并行 AI Agent 的零拷贝 CoW 沙盒</span>
+      </h1>
+      <p class="lead">
+        <span data-en>Parallel Claude Code, Cursor, or Codex worktrees cannot share node_modules, target/, or .venv on Windows NTFS because NTFS lacks APFS cp -c and Btrfs --reflink. Built on PlyFS's COW Overlay and Snapshot engine, CowGit aims for 0s workspace cloning, 1s full-directory rollback, and MCP integration.</span>
+        <span data-zh>用 git worktree 并行跑 Claude Code / Cursor / Codex 时，node_modules、target/ 与 .venv 无法共享，Windows NTFS 既无 APFS cp -c 也无 Btrfs --reflink，每次新建工作区都要冷装几 GB 依赖；Agent 跑飞写坏未跟踪文件时 git checkout 也无法复原。CowGit 基于 PlyFS 已落地的 COW Overlay 与 Snapshot/Rollback 引擎，提供 0 秒共享依赖沙盒与 1 秒文件系统级回滚。</span>
+      </p>
+
+      <div class="cmd-stack">
+        <div class="cmd-box">
+          <pre><code># Roadmap / CowGit preview syntax (planned)
+plyfs sandbox create ./my-repo --tag agent-a
+plyfs snapshot save agent-a before-refactor
+plyfs snapshot rollback agent-a before-refactor</code></pre>
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/discussions">
+          <span data-en>Vote on Roadmap &amp; MCP Spec</span>
+          <span data-zh>到 GitHub Discussions 投票与追踪进度</span>
+        </a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases">
+          <span data-en>Explore v0.2.0 Core Engine</span>
+          <span data-zh>先下载 v0.2.0 体验底层挂载引擎</span>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Workspace Isolation Comparison</span>
+        <span data-zh>并行工作区隔离方案对比</span>
+      </h2>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Dimension</span><span data-zh>对比维度</span></th>
+              <th><span data-en>PlyFS / CowGit Sandbox (Planned)</span><span data-zh>PlyFS / CowGit 沙盒（规划中）</span></th>
+              <th><span data-en>Plain git worktree</span><span data-zh>纯 git worktree</span></th>
+              <th><span data-en>Docker Container</span><span data-zh>Docker 容器</span></th>
+              <th><span data-en>macOS APFS cp -c</span><span data-zh>macOS APFS cp -c</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>Workspace creation time</span><span data-zh>新工作区创建时间</span></td>
+              <td class="accent-cell"><span data-en>~0s (overlay mount over base tree)</span><span data-zh>约 0 秒（直接挂载叠层视图）</span></td>
+              <td><span data-en>Minutes (re-installing GBs of deps)</span><span data-zh>数分钟（重装几 GB 依赖）</span></td>
+              <td><span data-en>Seconds to minutes (image + bind perf loss)</span><span data-zh>数十秒到数分钟（且有跨卷性能损耗）</span></td>
+              <td><span data-en>Fast (metadata clone)</span><span data-zh>较快（元数据克隆）</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Shared dependency disk reuse</span><span data-zh>依赖目录磁盘复用</span></td>
+              <td class="accent-cell"><span data-en>Zero-copy shared node_modules / target / .venv</span><span data-zh>零拷贝共享 node_modules / target / .venv</span></td>
+              <td><span data-en>None for untracked dependency trees</span><span data-zh>未跟踪依赖目录各自重复占用</span></td>
+              <td><span data-en>Per-volume or copy-on-write layers</span><span data-zh>依赖卷映射或镜像层</span></td>
+              <td><span data-en>Block-level reflink sharing</span><span data-zh>块级 reflink 共享</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Untracked file &amp; cache rollback</span><span data-zh>未跟踪文件与缓存完整回滚</span></td>
+              <td class="accent-cell"><span data-en>~1s FS-level Checkpoint / Rollback</span><span data-zh>约 1 秒文件系统级 Checkpoint / Rollback</span></td>
+              <td><span data-en>git checkout misses untracked/cache damage</span><span data-zh>git checkout 无法复原缓存或未跟踪产物</span></td>
+              <td><span data-en>Requires container commit/recreate</span><span data-zh>需容器重放或重建</span></td>
+              <td><span data-en>Manual snapshot / re-clone</span><span data-zh>需手工重克隆目录</span></td>
+            </tr>
+            <tr>
+              <td><span data-en>Native Windows support</span><span data-zh>Windows 原生支持</span></td>
+              <td class="accent-cell"><span data-en>Yes (NTFS / ProjFS / WinFsp / Dokany)</span><span data-zh>原生支持（NTFS 免改文件系统）</span></td>
+              <td><span data-en>Yes (no CoW sharing)</span><span data-zh>支持，但无 CoW 共享</span></td>
+              <td><span data-en>Requires Hyper-V / WSL2 backend</span><span data-zh>依赖 Hyper-V / WSL2</span></td>
+              <td><span data-en>macOS only</span><span data-zh>仅限 macOS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-en>Foundation Status &amp; Planned Integrations</span>
+        <span data-zh>底层引擎现状与规划接入能力</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-en>Already Landed in Core</span><span data-zh>核心仓已落地的底层能力</span></h3>
+          <ul>
+            <li><span data-en><strong>COW Overlay Engine:</strong> Reads flow straight from the shared base layer while agent writes land in an isolated upper layer with whiteout tracking.</span><span data-zh><strong>COW Overlay 引擎：</strong>读请求直通共享基座目录，Agent 写入与删除自动隔离到 upper 层与 whiteout。</span></li>
+            <li><span data-en><strong>Block-level COW &amp; Snapshot/Rollback:</strong> Core sparse bitmap and snapshot rollback primitives are already implemented in the unionfs core.</span><span data-zh><strong>块级 COW 与快照回滚：</strong>稀疏块位图与 Snapshot / Rollback 原语已在核心层实现。</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span data-en>Planned Agent Workflow Layer</span><span data-zh>规划中的 Agent 工作流封装</span></h3>
+          <ul>
+            <li><span data-en><strong>CowGit CLI ergonomics:</strong> One command to spin up isolated branches/workspaces that inherit compiled build caches.</span><span data-zh><strong>CowGit CLI 体验：</strong>一条命令为每个并发任务拉起继承编译缓存的隔离目录。</span></li>
+            <li><span data-en><strong>Claude Code / Cursor MCP Server:</strong> Let agents snapshot before risky refactors and roll back cleanly on test failure.</span><span data-zh><strong>Claude Code / Cursor MCP Server：</strong>支持 Agent 在高风险重构前自动打快照，失败时一键还原整棵目录树。</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="notice">
+        <span data-en><strong>Status boundary:</strong> The <code>plyfs sandbox</code> / CowGit CLI wrapper and MCP server are in <strong>Roadmap Preview</strong>. The underlying OverlayFS, Block-level COW, and Snapshot/Rollback components exist in the core codebase and are being packaged for developer workflows.</span>
+        <span data-zh><strong>成熟度声明：</strong><code>plyfs sandbox</code> / CowGit CLI 封装与 MCP Server 处于 <strong>Roadmap Preview</strong> 阶段；底层 OverlayFS、块级 COW 与 Snapshot/Rollback 组件已在核心工程中落地，正推进开发者工作流封装。</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | Roadmap Preview</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../gaming/">Gaming</a>
+        <a href="../android/">Android</a>
+        <a href="../sshfs/">SSHFS</a>
+        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../archive-mount/">Archive Mount</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0) {
+        document.body.classList.add('zh');
+      }
+      var langBtn = document.getElementById('langBtn');
+      langBtn.addEventListener('click', function () {
+        document.body.classList.toggle('zh');
+      });
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var box = btn.closest('.cmd-box');
+          var text = box ? box.querySelector('pre, code').textContent.trim() : '';
+          if (text && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = 'Copied!';
+              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
