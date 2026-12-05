@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.3)</title>
-  <meta name="description" content="Available in PlyFS v0.2.3: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
+  <title>PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.4)</title>
+  <meta name="description" content="Available in PlyFS v0.2.4: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
   <meta name="keywords" content="sshfs-win alternative, windows sshfs, sftp mount windows, projfs sftp, open-ssh 9.2 sshfs, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://plyfs.github.io/sshfs/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://plyfs.github.io/sshfs/">
-  <meta property="og:title" content="PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.3)">
-  <meta property="og:description" content="Available in PlyFS v0.2.3: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
+  <meta property="og:title" content="PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.4)">
+  <meta property="og:description" content="Available in PlyFS v0.2.4: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
   <meta name="twitter:card" content="summary">
   <style>
     :root {
@@ -140,7 +140,7 @@
     <div class="wrap nav">
       <div class="brand">
         <a href="../">PlyFS</a>
-        <span class="status-tag">v0.2.3</span>
+        <span class="status-tag">v0.2.4</span>
       </div>
       <nav class="nav-links">
         <a href="../gaming/">Gaming</a>
@@ -157,14 +157,14 @@
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Ready in v0.2.3</span>
+      <span class="status-tag">Ready in v0.2.4</span>
       <h1>
         <span data-en>Modern SSHFS for Windows (sftp:// &amp; plyfs-sshfs)</span>
         <span data-zh>Windows 现代 SSHFS（sftp:// 与 plyfs-sshfs）</span>
       </h1>
       <p class="lead">
-        <span data-en>sshfs-win has been unmaintained since 2021, breaks on modern OpenSSH 9.2+ with Connection reset by peer, and leaves zombie drives behind. PlyFS v0.2.3 ships a pure-MIT libssh2 SFTP backend with Linux sshfs-compatible CLI, read-only default + opt-in writable <code>--rw</code> mode (Dokany 2 / WinFsp), and built-in driverless ProjFS automatic drive letters (X:).</span>
-        <span data-zh>老牌 sshfs-win 自 2021 年停更，连现代 OpenSSH 9.2+ 频繁报 Connection reset by peer 且断网留僵尸盘符。PlyFS v0.2.3 内置纯 MIT libssh2 SFTP 后端与兼容 Linux sshfs 的命令入口，默认安全只读并支持显式 <code>--rw</code> 可写挂载（Dokany 2 / WinFsp），以及免驱 ProjFS 内置自动盘符（X:，无需手动 subst）。</span>
+        <span data-en>sshfs-win has been unmaintained since 2021, breaks on modern OpenSSH 9.2+ with Connection reset by peer, and leaves zombie drives behind. PlyFS v0.2.4 ships a pure-MIT libssh2 SFTP backend with Linux sshfs-compatible CLI, read-only default + opt-in writable <code>--rw</code> mode (Dokany 2 / WinFsp), and built-in driverless ProjFS automatic drive letters (X:).</span>
+        <span data-zh>老牌 sshfs-win 自 2021 年停更，连现代 OpenSSH 9.2+ 频繁报 Connection reset by peer 且断网留僵尸盘符。PlyFS v0.2.4 内置纯 MIT libssh2 SFTP 后端与兼容 Linux sshfs 的命令入口，默认安全只读并支持显式 <code>--rw</code> 可写挂载（Dokany 2 / WinFsp），以及免驱 ProjFS 内置自动盘符（X:，无需手动 subst）。</span>
       </p>
 
       <div class="cmd-stack">
@@ -181,9 +181,9 @@ plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.3">
-          <span data-en>Download PlyFS v0.2.3</span>
-          <span data-zh>下载 PlyFS v0.2.3</span>
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.4">
+          <span data-en>Download PlyFS v0.2.4</span>
+          <span data-zh>下载 PlyFS v0.2.4</span>
         </a>
         <a class="btn" href="https://github.com/plyfs/plyfs/discussions/3">
           <span data-en>Feedback &amp; Writable SFTP Roadmap</span>
@@ -202,7 +202,7 @@ plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
           <thead>
             <tr>
               <th><span data-en>Capability</span><span data-zh>对比维度</span></th>
-              <th><span data-en>PlyFS sftp:// (v0.2.3)</span><span data-zh>PlyFS sftp://（v0.2.3 已发布）</span></th>
+              <th><span data-en>PlyFS sftp:// (v0.2.4)</span><span data-zh>PlyFS sftp://（v0.2.4 已发布）</span></th>
               <th><code>sshfs-win</code></th>
               <th><code>WinFsp + rclone mount</code></th>
               <th>Mountain Duck / ExpanDrive</th>
@@ -257,23 +257,23 @@ plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
           </ul>
         </div>
         <div class="card">
-          <h3><span data-en>What's Next (v0.2.3+)</span><span data-zh>后续演进方向（v0.2.3+）</span></h3>
+          <h3><span data-en>What's Next (v0.2.4+)</span><span data-zh>后续演进方向（v0.2.4+）</span></h3>
           <p class="muted" style="margin:0;">
-            <span data-en>v0.2.3 adds opt-in writable SFTP (<code>--rw</code> / <code>-o rw</code> via Dokany 2 or WinFsp) while keeping mounts read-only by default. ProxyJump, jump-host tunneling, and GUI bookmark presets are tracked on Discussions based on community feedback.</span>
-            <span data-zh>v0.2.3 已支持显式开启的可写 SFTP（<code>--rw</code> / <code>-o rw</code>，经 Dokany 2 或 WinFsp），同时保持默认只读安全策略；ProxyJump 跳板机与桌面托盘书签将在 GitHub Discussions 按社区优先级推进。</span>
+            <span data-en>v0.2.4 adds opt-in writable SFTP (<code>--rw</code> / <code>-o rw</code> via Dokany 2 or WinFsp) while keeping mounts read-only by default. ProxyJump, jump-host tunneling, and GUI bookmark presets are tracked on Discussions based on community feedback.</span>
+            <span data-zh>v0.2.4 已支持显式开启的可写 SFTP（<code>--rw</code> / <code>-o rw</code>，经 Dokany 2 或 WinFsp），同时保持默认只读安全策略；ProxyJump 跳板机与桌面托盘书签将在 GitHub Discussions 按社区优先级推进。</span>
           </p>
         </div>
       </div>
       <div class="notice">
-        <span data-en><strong>Status boundary:</strong> Read-only <code>sftp://</code> (default, MIT + Full-GPL) and opt-in writable <code>--rw</code> SFTP (Dokany 2 / WinFsp in Full-GPL or plugin pack) are available today in <strong>v0.2.3</strong>.</span>
-        <span data-zh><strong>成熟度声明：</strong>默认只读 <code>sftp://</code>（MIT 纯净版与 Full-GPL 版均支持）与显式可写 <code>--rw</code>（需 Dokany 2 / WinFsp）已在 <strong>v0.2.3</strong> 正式交付。</span>
+        <span data-en><strong>Status boundary:</strong> Read-only <code>sftp://</code> (default, MIT + Full-GPL) and opt-in writable <code>--rw</code> SFTP (Dokany 2 / WinFsp in Full-GPL or plugin pack) are available today in <strong>v0.2.4</strong>.</span>
+        <span data-zh><strong>成熟度声明：</strong>默认只读 <code>sftp://</code>（MIT 纯净版与 Full-GPL 版均支持）与显式可写 <code>--rw</code>（需 Dokany 2 / WinFsp）已在 <strong>v0.2.4</strong> 正式交付。</span>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap footer-row">
-      <div>PlyFS Contributors | v0.2.3</div>
+      <div>PlyFS Contributors | v0.2.4</div>
       <div class="footer-links">
         <a href="../">Home</a>
         <a href="../gaming/">Gaming</a>
