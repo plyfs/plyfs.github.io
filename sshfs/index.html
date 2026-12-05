@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PlyFS SSHFS — Driverless Modern SFTP Mounting on Windows (Coming in v0.2.1)</title>
-  <meta name="description" content="Coming in PlyFS v0.2.1: mount sftp://user@host/path on Windows without kernel drivers via ProjFS, powered by modern libssh2 and local caching.">
+  <title>PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.1)</title>
+  <meta name="description" content="Available in PlyFS v0.2.1: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
   <meta name="keywords" content="sshfs-win alternative, windows sshfs, sftp mount windows, projfs sftp, open-ssh 9.2 sshfs, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://plyfs.github.io/sshfs/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://plyfs.github.io/sshfs/">
-  <meta property="og:title" content="PlyFS SSHFS — Driverless Modern SFTP Mounting on Windows (Coming in v0.2.1)">
-  <meta property="og:description" content="Coming in PlyFS v0.2.1: mount sftp://user@host/path on Windows without kernel drivers via ProjFS, powered by modern libssh2 and local caching.">
+  <meta property="og:title" content="PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.1)">
+  <meta property="og:description" content="Available in PlyFS v0.2.1: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
   <meta name="twitter:card" content="summary">
   <style>
     :root {
@@ -140,7 +140,7 @@
     <div class="wrap nav">
       <div class="brand">
         <a href="../">PlyFS</a>
-        <span class="status-tag">Coming in v0.2.1</span>
+        <span class="status-tag">v0.2.1</span>
       </div>
       <nav class="nav-links">
         <a href="../gaming/">Gaming</a>
@@ -157,34 +157,35 @@
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Coming in v0.2.1</span>
+      <span class="status-tag">Ready in v0.2.1</span>
       <h1>
-        <span data-en>Driverless Modern SSHFS for Windows (sftp://)</span>
-        <span data-zh>Windows 免驱现代 SSHFS（sftp:// 远程直挂）</span>
+        <span data-en>Modern SSHFS for Windows (sftp:// &amp; plyfs-sshfs)</span>
+        <span data-zh>Windows 现代 SSHFS（sftp:// 与 plyfs-sshfs）</span>
       </h1>
       <p class="lead">
-        <span data-en>sshfs-win has been unmaintained since 2021, breaks on modern OpenSSH 9.2+ with Connection reset by peer, and leaves zombie drives behind. PlyFS v0.2.1 brings driverless, non-admin ProjFS mounting over modern libssh2 with local read caching.</span>
-        <span data-zh>老牌 sshfs-win 自 2021 年停更，连现代 OpenSSH 9.2+ 频繁报 Connection reset by peer 且断网留僵尸盘符；rclone + WinFsp 需管理员装驱动、配置繁琐。PlyFS v0.2.1 规划以 ProjFS 免驱免管理员方式直挂 sftp://，结合现代 libssh2 与本地缓存。</span>
+        <span data-en>sshfs-win has been unmaintained since 2021, breaks on modern OpenSSH 9.2+ with Connection reset by peer, and leaves zombie drives behind. PlyFS v0.2.1 ships a pure-MIT libssh2 SFTP backend with Linux sshfs-compatible CLI, Dokany zero-write primary engine, and built-in driverless ProjFS automatic drive letters (X:).</span>
+        <span data-zh>老牌 sshfs-win 自 2021 年停更，连现代 OpenSSH 9.2+ 频繁报 Connection reset by peer 且断网留僵尸盘符。PlyFS v0.2.1 内置纯 MIT libssh2 SFTP 后端、兼容 Linux sshfs 的命令入口，支持 Dokany 主引擎与免驱 ProjFS 内置自动盘符（X:，无需手动 subst）。</span>
       </p>
 
       <div class="cmd-stack">
         <div class="cmd-box">
-          <pre><code># v0.2.1 preview syntax (planned)
-plyfs mount sftp://user@host/var/www ./mnt
-# Optional dedicated alias idea for SSHFS-only workflows
-plyfs-sshfs user@host:/var/www ./mnt</code></pre>
+          <pre><code># Drop-in Linux sshfs syntax (Dokany primary, or driverless ProjFS auto-drive)
+plyfs sshfs user@host:/var/www X:
+plyfs-sshfs -p 2222 -i ~/.ssh/id_ed25519 prod:/srv/app X:
+# Force zero-driver ProjFS auto-drive (no Dokany/WinFsp needed)
+plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
           <button class="copy-btn" type="button" data-copy>Copy</button>
         </div>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/discussions/3">
-          <span data-en>Vote &amp; Subscribe for v0.2.1</span>
-          <span data-zh>到 GitHub Discussions 投票并订阅 v0.2.1</span>
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.1">
+          <span data-en>Download PlyFS v0.2.1</span>
+          <span data-zh>下载 PlyFS v0.2.1</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.0">
-          <span data-en>Try Local Engine in v0.2.0</span>
-          <span data-zh>先下载 v0.2.0 体验本地挂载引擎</span>
+        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/3">
+          <span data-en>Feedback &amp; Writable SFTP Roadmap</span>
+          <span data-zh>反馈与可写 SFTP（--rw）讨论</span>
         </a>
       </div>
     </section>
@@ -199,7 +200,7 @@ plyfs-sshfs user@host:/var/www ./mnt</code></pre>
           <thead>
             <tr>
               <th><span data-en>Capability</span><span data-zh>对比维度</span></th>
-              <th><span data-en>PlyFS sftp:// (Planned v0.2.1)</span><span data-zh>PlyFS sftp://（v0.2.1 规划）</span></th>
+              <th><span data-en>PlyFS sftp:// (v0.2.1)</span><span data-zh>PlyFS sftp://（v0.2.1 已发布）</span></th>
               <th><code>sshfs-win</code></th>
               <th><code>WinFsp + rclone mount</code></th>
               <th>Mountain Duck / ExpanDrive</th>
@@ -208,7 +209,7 @@ plyfs-sshfs user@host:/var/www ./mnt</code></pre>
           <tbody>
             <tr>
               <td><span data-en>Third-party kernel driver</span><span data-zh>第三方内核驱动 / 管理员</span></td>
-              <td class="accent-cell"><span data-en>ProjFS default (zero driver, non-admin); optional Dokany/WinFsp drive letter</span><span data-zh>默认 ProjFS（零第三方驱动、免管理员）；可选 Dokany/WinFsp 盘符</span></td>
+              <td class="accent-cell"><span data-en>Dokany 2 primary or driverless ProjFS auto-drive (X:, no admin, no manual subst)</span><span data-zh>Dokany 2 主引擎，或免驱 ProjFS 内置自动盘符（X:，免管理员、免手动 subst）</span></td>
               <td><span data-en>Requires WinFsp + Cygwin layer</span><span data-zh>强制依赖 WinFsp + Cygwin</span></td>
               <td><span data-en>Requires WinFsp admin install</span><span data-zh>需管理员安装 WinFsp 并配 remote</span></td>
               <td><span data-en>Desktop installer / driver</span><span data-zh>桌面客户端 + 商业组件</span></td>
@@ -241,36 +242,36 @@ plyfs-sshfs user@host:/var/www ./mnt</code></pre>
 
     <section>
       <h2>
-        <span data-en>Planned Architecture &amp; Maturity Boundary</span>
-        <span data-zh>规划架构与当前成熟度边界</span>
+        <span data-en>Architecture &amp; Maturity Boundary</span>
+        <span data-zh>架构设计与当前成熟度边界</span>
       </h2>
       <div class="grid-2">
         <div class="card">
           <h3><span data-en>Engine &amp; Transport Design</span><span data-zh>传输与挂载设计</span></h3>
           <ul>
-            <li><span data-en><strong>Windows-first ProjFS:</strong> Virtualizes a local folder without installing kernel drivers or requesting admin elevation.</span><span data-zh><strong>Windows 优先 ProjFS：</strong>无需第三方内核驱动、无需管理员权限即可在本地目录挂载。</span></li>
-            <li><span data-en><strong>Optional drive letters:</strong> Plugs into PlyFS's existing Dokany / WinFsp frontends when legacy tools demand <code>Z:\</code>.</span><span data-zh><strong>可选盘符：</strong>老软件强依赖盘符时可复用 PlyFS 既有的 Dokany / WinFsp 前端。</span></li>
-            <li><span data-en><strong>Local read-only cache:</strong> Reuses PlyFS block/metadata caching to cut SFTP round-trip latency on repeated IDE or Explorer scans.</span><span data-zh><strong>本地只读缓存：</strong>复用 PlyFS 缓存层降低资源管理器或 IDE 反复扫描带来的 SFTP 往返延迟。</span></li>
+            <li><span data-en><strong>Dokany primary + driverless ProjFS auto-drive:</strong> Uses Dokany 2 when installed, or falls back seamlessly to Windows ProjFS with built-in <code>DefineDosDeviceW</code> drive letters (<code>X:</code>) and automatic staging cleanup on exit.</span><span data-zh><strong>Dokany 优先 + 免驱 ProjFS 自动盘符：</strong>优先使用零盘写入 Dokany 2，无驱动时无缝兜底 Windows 内置 ProjFS，自动绑定盘符 <code>X:</code> 并在退出时自动解绑清理。</span></li>
+            <li><span data-en><strong>OpenSSH config &amp; auth:</strong> Parses <code>~/.ssh/config</code> and <code>known_hosts</code> (default <code>accept-new</code>), supporting <code>ssh-agent</code>, private keys, and password auth.</span><span data-zh><strong>原生兼容 OpenSSH 配置与认证：</strong>自动解析 <code>~/.ssh/config</code> 与 <code>known_hosts</code>（默认 <code>accept-new</code>），支持 <code>ssh-agent</code>、私钥与密码认证。</span></li>
+            <li><span data-en><strong>Connection pool &amp; block cache:</strong> Bounded session pool with automatic reconnect, block-aligned ranged LRU cache, and TTL metadata cache.</span><span data-zh><strong>连接池与块缓存：</strong>有界连接池、断线自动重连、按块对齐范围读 LRU 缓存与 TTL 目录元数据缓存。</span></li>
           </ul>
         </div>
         <div class="card">
-          <h3><span data-en>Why Vote on Discussions</span><span data-zh>为什么先开放讨论与投票</span></h3>
+          <h3><span data-en>What's Next (v0.2.2+)</span><span data-zh>后续演进方向（v0.2.2+）</span></h3>
           <p class="muted" style="margin:0;">
-            <span data-en>We want real community feedback on auth priorities (OpenSSH Pageant/agent, ProxyJump, ~/.ssh/config parsing), read-only vs writable SFTP semantics, and whether a standalone <code>plyfs-sshfs</code> shim should ship alongside the main CLI.</span>
-            <span data-zh>我们希望在 v0.2.1 冻结接口前收集真实需求优先级：<code>~/.ssh/config</code> 与 ProxyJump 支持、SSH Agent 接入、只读/可写 SFTP 默认策略，以及是否提供独立的极简 <code>plyfs-sshfs</code> 别名入口。</span>
+            <span data-en>v0.2.1 ships read-only SFTP first for safety and zero-corruption guarantees. Optional writable SFTP (<code>--rw</code>) and ProxyJump support are tracked on Discussions based on community feedback.</span>
+            <span data-zh>v0.2.1 首批默认只读挂载以确保安全稳定；可选可写模式（<code>--rw</code>）与 ProxyJump 等扩展能力将在 GitHub Discussions 按社区优先级推进。</span>
           </p>
         </div>
       </div>
       <div class="notice">
-        <span data-en><strong>Status boundary:</strong> <code>sftp://</code> transport is planned for <strong>v0.2.1</strong> and is not shipped in v0.2.0. The local VFS frontends (ProjFS, WinFsp, Dokany, Linux FUSE3) and 28+ local/HTTP-Range backends are available today in v0.2.0.</span>
-        <span data-zh><strong>成熟度声明：</strong><code>sftp://</code> 远程后端规划在 <strong>v0.2.1</strong> 交付，当前 v0.2.0 尚未包含该命令；本地 VFS 前端（ProjFS / WinFsp / Dokany / Linux FUSE3）与 28+ 格式引擎已在 v0.2.0 落地。</span>
+        <span data-en><strong>Status boundary:</strong> Read-only <code>sftp://</code>, <code>plyfs sshfs</code>, and standalone <code>plyfs-sshfs.exe</code> are available today in <strong>v0.2.1</strong> (pure-MIT package and Full-GPL bundle).</span>
+        <span data-zh><strong>成熟度声明：</strong>只读 <code>sftp://</code>、<code>plyfs sshfs</code> 与独立 <code>plyfs-sshfs.exe</code> 已在 <strong>v0.2.1</strong> 正式交付（MIT 纯净版与 Full-GPL 版均包含）。</span>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap footer-row">
-      <div>PlyFS Contributors | v0.2.1 Preview</div>
+      <div>PlyFS Contributors | v0.2.1</div>
       <div class="footer-links">
         <a href="../">Home</a>
         <a href="../gaming/">Gaming</a>
