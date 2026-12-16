@@ -4,7 +4,16 @@
   var PLYFS_VER = '0.5.0-r1';
   var langBtn = document.getElementById('langBtn');
 
+  function isMobileDevice() {
+    if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+      return navigator.userAgentData.mobile;
+    }
+    var ua = (navigator.userAgent || '').toLowerCase();
+    return /android|iphone|ipad|ipod|mobile|harmonyos/.test(ua);
+  }
+
   function detectOs() {
+    if (isMobileDevice()) return 'mobile';
     var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '').toLowerCase();
     if (p.indexOf('mac') !== -1 || p.indexOf('darwin') !== -1) return 'mac';
     if (p.indexOf('linux') !== -1 || p.indexOf('x11') !== -1) return 'linux';
@@ -12,7 +21,8 @@
   }
 
   var detectedOs = detectOs();
-  var currentOs = detectedOs;
+  var isMobile = detectedOs === 'mobile';
+  var currentOs = isMobile ? 'win' : detectedOs;
   try {
     var savedOs = localStorage.getItem('plyfs_os');
     if (savedOs === 'win' || savedOs === 'linux' || savedOs === 'mac') {
@@ -35,6 +45,11 @@
       url: 'https://github.com/plyfs/plyfs/releases/download/v' + PLYFS_VER + '/plyfs-macos-mit-' + PLYFS_VER + '-universal.tar.gz',
       en: 'Download v0.5.0-r1 for macOS Universal (.tar.gz)',
       zh: '下载 macOS Universal v0.5.0-r1 (.tar.gz)'
+    },
+    mobile: {
+      url: 'https://github.com/plyfs/plyfs/releases/tag/v' + PLYFS_VER,
+      en: 'View v0.5.0-r1 Desktop Releases (Win / Linux / macOS)',
+      zh: '查看 v0.5.0-r1 全平台安装包（Win / Linux / macOS）'
     }
   };
 
@@ -100,7 +115,11 @@
   function updateOsBadge() {
     var isZh = isZhActive();
     document.querySelectorAll('[data-os-status]').forEach(function (el) {
-      if (currentOs === 'py') {
+      if (isMobile) {
+        el.textContent = isZh
+          ? ('移动端浏览 · 当前查看：' + osLabel(currentOs))
+          : ('Mobile view · Viewing: ' + osLabel(currentOs));
+      } else if (currentOs === 'py') {
         el.textContent = isZh
           ? ('跨平台 Python 3.9+（本机为 ' + osLabel(detectedOs) + '）')
           : ('Cross-platform Python 3.9+ (Detected: ' + osLabel(detectedOs) + ')');

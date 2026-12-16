@@ -1043,6 +1043,11 @@
         btn.setAttribute('aria-selected', state.scenario === k ? 'true' : 'false');
         btn.addEventListener('click', function () {
           startScenario(k, true);
+          try {
+            if (window.innerWidth <= 720 && btn.scrollIntoView) {
+              btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+          } catch (e) {}
         });
         tabs.appendChild(btn);
       })(keys[i]);
