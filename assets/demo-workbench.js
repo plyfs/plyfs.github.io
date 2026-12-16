@@ -56,9 +56,38 @@
     selectedId: 'readme',
     fetchedMb: 1.8,
     cowDirty: false,
+    cowHealedCount: 0,
+    envSeals: 1,
+    envDirty: false,
+    fuseTargetIdx: 0,
     extraLines: [],
-    typingDone: false
+    typingDone: false,
+    visibleStdoutCount: 0
   };
+
+  var FUSE_TARGETS = [
+    {
+      labelEn: 'Windows (WinFsp 2.2 / ProjFS)',
+      labelZh: 'Windows（WinFsp 2.2 / ProjFS）',
+      mountPath: 'M:\\',
+      engine: 'Drop-In fuse3 -> WinFsp 2.2',
+      buildCmd: 'cc hello_fuse3.c $(pkg-config --cflags --libs fuse3) -o hello_fuse3.exe && ./hello_fuse3.exe M:'
+    },
+    {
+      labelEn: 'Linux (Native FUSE3)',
+      labelZh: 'Linux（原生 FUSE3）',
+      mountPath: '/tmp/hello-mnt',
+      engine: 'Drop-In fuse3 -> Linux FUSE3',
+      buildCmd: 'cc hello_fuse3.c $(pkg-config --cflags --libs fuse3) -o hello_fuse3 && ./hello_fuse3 /tmp/hello-mnt'
+    },
+    {
+      labelEn: 'macOS (Loopback NFSv3, Zero Kext)',
+      labelZh: 'macOS（Loopback NFSv3 免内核扩展）',
+      mountPath: '/tmp/hello-mnt',
+      engine: 'Drop-In fuse3 -> Loopback NFSv3',
+      buildCmd: 'cc hello_fuse3.c $(pkg-config --cflags --libs fuse3) -o hello_fuse3 && ./hello_fuse3 /tmp/hello-mnt'
+    }
+  ];
 
   var SCENARIOS = {
     'http-zip': {
@@ -271,16 +300,16 @@
     },
 
     'cowgit': {
-      tabEn: 'CowGit AI Sandbox',
-      tabZh: 'CowGit AI 沙盒',
+      tabEn: 'CowGit + PLYSLAB3',
+      tabZh: 'CowGit 自愈沙盒',
       paneTitleEn: 'Sandbox .cowgit/sandboxes/agent-a',
       paneTitleZh: '隔离沙盒 .cowgit/sandboxes/agent-a',
       engine: 'PLYSLAB3 ECC | WinFsp / FUSE3 / APFS',
       prompt: '$',
       cmd: 'cowgit sandbox create --name agent-a && cowgit sandbox snapshot agent-a --label before-refactor',
-      copyText: 'cowgit sandbox create --name agent-a\ncowgit sandbox snapshot agent-a --label before-refactor\ncowgit sandbox reset agent-a --snapshot before-refactor',
-      explorerPathEn: '.cowgit/sandboxes/agent-a/  (snapshot: before-refactor)',
-      explorerPathZh: '.cowgit/sandboxes/agent-a/  (快照: before-refactor)',
+      copyText: 'cowgit sandbox create --name agent-a\ncowgit sandbox snapshot agent-a --label before-refactor\ncowgit slab verify agent-a\ncowgit sandbox reset agent-a --snapshot before-refactor',
+      explorerPathEn: '.cowgit/sandboxes/agent-a/  (PLYSLAB3 ECC · snapshot: before-refactor)',
+      explorerPathZh: '.cowgit/sandboxes/agent-a/  (PLYSLAB3 自愈 · 快照: before-refactor)',
       stdout: [
         {
           cls: 'ln-info',
@@ -289,11 +318,112 @@
         },
         {
           cls: 'ln-ok',
-          en: '[snap] Snapshot before-refactor saved for sandbox agent-a',
-          zh: '[snap] 已为沙盒 agent-a 保存快照 before-refactor'
+          en: '[snap] Snapshot before-refactor saved (Dual-Slot SB + RS(255,223) + RAID-6 P+Q)',
+          zh: '[snap] 已保存快照 before-refactor（双槽超级块 + RS(255,223) + RAID-6 P+Q）'
         }
       ],
-      actions: ['break-agent', 'reset-agent', 'replay']
+      actions: ['bitrot-heal', 'break-agent', 'reset-agent', 'replay']
+    },
+
+    'env': {
+      tabEn: 'Env Snapshots (.plyenv)',
+      tabZh: '依赖镜像 (env)',
+      paneTitleEn: 'Composite Mount (Zero Loose Files)',
+      paneTitleZh: '复合挂载（消灭碎文件）',
+      engine: 'cowgit env | .plyenv DwarFS + CoW',
+      prompt: '$',
+      cmd: 'cowgit env seal ./node_modules --bind . && cowgit env snapshots',
+      copyText: 'cowgit env seal ./node_modules --bind .\ncowgit env snapshots\ncowgit env reset agent-a --mount node_modules',
+      explorerPathEn: '~/.plyfs/store/env/ -> [env.node_modules] CoW submount (0 loose files on NTFS)',
+      explorerPathZh: '~/.plyfs/store/env/ -> [env.node_modules] 复合子挂载（NTFS 零碎文件）',
+      stdout: [
+        {
+          cls: 'ln-info',
+          en: '[env] Hashed 48,320 files (1.42 GB) -> deduplicated DwarFS snapshot 186 MB (-86.9%)',
+          zh: '[env] 扫描 48,320 个碎文件（1.42 GB）-> 去重打包为 186 MB .plyenv 镜像（-86.9%）'
+        },
+        {
+          cls: 'ln-ok',
+          en: '[bind] Bound [env.node_modules] in .cowgit.toml — shared read-only across all worktrees',
+          zh: '[bind] 已自动写入 .cowgit.toml [env.node_modules]，所有工作区零拷贝共享'
+        }
+      ],
+      actions: ['env-reseal', 'env-reset', 'replay']
+    },
+
+    'fuse3': {
+      tabEn: 'Drop-In libfuse3',
+      tabZh: '零改码 FUSE3 (fuse.so)',
+      paneTitleEn: 'Unmodified Linux FUSE3 Binary',
+      paneTitleZh: '零修改标准 FUSE3 程序',
+      engine: 'Drop-In fuse3 -> WinFsp 2.2',
+      prompt: '$',
+      cmd: 'cc hello_fuse3.c $(pkg-config --cflags --libs fuse3) -o hello_fuse3 && ./hello_fuse3 M:',
+      copyText: '# Zero #ifdef _WIN32 — compile standard <fuse3/fuse.h> across Windows, Linux & macOS\ncc hello_fuse3.c $(pkg-config --cflags --libs fuse3) -o hello_fuse3\n./hello_fuse3 M:',
+      explorerPathEn: 'hello_fuse3.c (#include <fuse3/fuse.h>) -> plyfs::fuse3 / libplyfs-sdk',
+      explorerPathZh: 'hello_fuse3.c (#include <fuse3/fuse.h>) -> plyfs::fuse3 / libplyfs-sdk',
+      unmountCmd: 'Ctrl+C  # clean fuse_main() teardown',
+      remountBtnEn: 'Run ./hello_fuse3 Again',
+      remountBtnZh: '重新启动 ./hello_fuse3',
+      unmountBtnEn: 'Stop FUSE Process',
+      unmountBtnZh: '停止 FUSE 进程',
+      unmountedTitleEn: 'FUSE3 process exited cleanly',
+      unmountedTitleZh: 'FUSE3 进程已干净退出',
+      unmountedSubEn: 'Drop-in fuse_main() unmounted the volume cleanly across WinFsp, Linux FUSE3, and macOS loopback NFSv3.',
+      unmountedSubZh: 'Drop-In fuse_main() 已干净卸载虚拟卷（兼容 WinFsp、Linux FUSE3 与 macOS loopback NFSv3）。',
+      codeLines: [
+        '#define FUSE_USE_VERSION 31',
+        '#include <fuse3/fuse.h>   /* standard Linux header, 0 #ifdef _WIN32 */',
+        'int main(int argc, char *argv[]) { return fuse_main(argc, argv, &kOps, NULL); }'
+      ],
+      stdout: [
+        {
+          cls: 'ln-info',
+          en: '[link] Resolved pkg-config fuse3 -> plyfs-sdk (HL fuse_operations + LL fuse_lowlevel_ops)',
+          zh: '[link] 通过 pkg-config fuse3 链接 plyfs-sdk（兼容 HL fuse_operations 与 LL fuse_lowlevel_ops）'
+        },
+        {
+          cls: 'ln-ok',
+          en: '[mount] hello_fuse3 live with 0 source changes (Windows / Linux / macOS kext-less NFSv3)',
+          zh: '[mount] 零改源码直接挂载运行（覆盖 Windows / Linux FUSE3 / macOS 免驱 NFSv3）'
+        }
+      ],
+      files: [
+        {
+          id: 'f3-hello',
+          name: 'hello.txt',
+          dir: false,
+          size: '45 B',
+          tagEn: 'FUSE3 HL',
+          tagZh: 'FUSE3 HL',
+          tagType: 'delta',
+          previewEn: 'Hello from Drop-in <fuse3/fuse.h> on PlyFS!\nCompiled unmodified via pkg-config fuse3 / plyfs::fuse3.',
+          previewZh: 'Hello from Drop-in <fuse3/fuse.h> on PlyFS!\n通过 pkg-config fuse3 / plyfs::fuse3 零改源码编译运行。'
+        },
+        {
+          id: 'f3-info',
+          name: 'info/readme.txt',
+          dir: false,
+          size: '53 B',
+          tagEn: '0 #ifdef',
+          tagZh: '零 #ifdef',
+          tagType: '',
+          previewEn: 'Compiled once in pure C99 with zero #ifdef _WIN32.\nAlso supports FUSE2 (FUSE_USE_VERSION 26) and /dev/fuse 7.31 wire bridge.',
+          previewZh: '纯标准 C99 一次编写，零 #ifdef _WIN32。\n同时支持 FUSE2（FUSE_USE_VERSION 26）与 /dev/fuse 7.31 协议桥接。'
+        },
+        {
+          id: 'f3-pc',
+          name: 'fuse3.pc',
+          dir: false,
+          size: '248 B',
+          tagEn: 'pkg-config',
+          tagZh: 'pkg-config',
+          tagType: '',
+          previewEn: 'Name: fuse3\nDescription: PlyFS drop-in FUSE3 / libfuse3 compatible SDK\nVersion: 3.16.2-plyfs-0.5.0\nLibs: -L${libdir} -lplyfs-sdk',
+          previewZh: 'Name: fuse3\nDescription: PlyFS drop-in FUSE3 / libfuse3 兼容层\nVersion: 3.16.2-plyfs-0.5.0\nLibs: -L${libdir} -lplyfs-sdk'
+        }
+      ],
+      actions: ['fuse-target', 'read-f3-hello', 'toggle-mount', 'replay']
     }
   };
 
@@ -364,8 +494,52 @@
     return list;
   }
 
+  function getEnvFiles() {
+    var list = [
+      {
+        id: 'env-snap',
+        name: 'snapshots/a9f3e12c.plyenv',
+        dir: false,
+        size: '186 MB',
+        tagEn: 'dedup -86.9%',
+        tagZh: '去重 -86.9%',
+        tagType: 'delta',
+        previewEn: 'Indexed DwarFS snapshot (48,320 files deduplicated into content-addressed segments).\nShared read-only across all sandboxes & worktrees with 0 loose files on NTFS.',
+        previewZh: '索引化 DwarFS 依赖快照（48,320 个文件按内容去重打包）。\n所有沙盒与 worktree 零拷贝共享只读底座，NTFS 零碎文件膨胀。'
+      },
+      {
+        id: 'env-toml',
+        name: '.cowgit.toml',
+        dir: false,
+        size: '142 B',
+        tagEn: 'bound',
+        tagZh: '已绑定',
+        tagType: '',
+        previewEn: '[env.node_modules]\nmount = "node_modules"\nimage = "~/.plyfs/store/env/snapshots/a9f3e12c.plyenv"',
+        previewZh: '[env.node_modules]\nmount = "node_modules"\nimage = "~/.plyfs/store/env/snapshots/a9f3e12c.plyenv"'
+      },
+      {
+        id: 'env-nm',
+        name: 'node_modules/ (submount)',
+        dir: true,
+        size: '1.42 GB',
+        tagEn: state.envDirty ? 'CoW edited' : '0 B copied',
+        tagZh: state.envDirty ? '私有层已写' : '0 B 拷贝',
+        tagType: state.envDirty ? 'warn' : 'delta',
+        previewEn: state.envDirty
+          ? 'Local npm postinstall write isolated in sandbox upper layer.\nRun "cowgit env reset" to discard private env edits without touching source code.'
+          : 'Mounted transparently inside the workspace mountpoint.\nRead directly from .plyenv snapshot; writes redirect to isolated PLYSLAB3 upper.',
+        previewZh: state.envDirty
+          ? '沙盒内私自修改的依赖文件仅写入私有 CoW 上层。\n点击「重置依赖 CoW」可仅回滚依赖子挂载，保留源码改动。'
+          : '在单一挂载点内无缝呈现完整 node_modules 目录。\n读取直穿 .plyenv 镜像，写入自动隔离至 PLYSLAB3 上层。'
+      }
+    ];
+    return list;
+  }
+
   function activeFiles() {
     if (state.scenario === 'cowgit') return getCowgitFiles();
+    if (state.scenario === 'env') return getEnvFiles();
     return SCENARIOS[state.scenario].files;
   }
 
@@ -383,10 +557,20 @@
         return { label: zh ? '读取 hello.txt' : 'Read hello.txt', cls: 'wb-chip' };
       case 'read-py-json':
         return { label: zh ? '查看 runtime.json' : 'Read runtime.json', cls: 'wb-chip' };
+      case 'bitrot-heal':
+        return { label: zh ? '模拟坏页自愈 (ECC)' : 'Simulate Bit-Rot Heal', cls: 'wb-chip' };
       case 'break-agent':
         return { label: zh ? '模拟 Agent 改坏' : 'Simulate Bad Edit', cls: 'wb-chip is-danger' };
       case 'reset-agent':
         return { label: zh ? '一键回滚 (reset)' : 'Instant Reset', cls: 'wb-chip' };
+      case 'env-reseal':
+        return { label: zh ? '增量重封 (去重 0 B)' : 'Re-Seal (0 B Dedup)', cls: 'wb-chip' };
+      case 'env-reset':
+        return { label: zh ? '重置依赖层 (env reset)' : 'Reset Env CoW', cls: 'wb-chip' };
+      case 'fuse-target':
+        return { label: zh ? '切换目标系统 (Win/Linux/macOS)' : 'Switch OS Target', cls: 'wb-chip' };
+      case 'read-f3-hello':
+        return { label: zh ? '读取 hello.txt' : 'Read hello.txt', cls: 'wb-chip' };
       case 'toggle-mount':
         return {
           label: state.mounted
@@ -400,6 +584,12 @@
     }
   }
 
+  function finishAnimationNow() {
+    clearTimers();
+    state.typingDone = true;
+    state.visibleStdoutCount = SCENARIOS[state.scenario].stdout.length;
+  }
+
   function runAction(key) {
     var zh = isZh();
     var sc = SCENARIOS[state.scenario];
@@ -407,6 +597,7 @@
       startScenario(state.scenario, true);
       return;
     }
+    finishAnimationNow();
     if (key === 'toggle-mount') {
       state.mounted = !state.mounted;
       if (!state.mounted) {
@@ -427,7 +618,7 @@
       renderBody();
       return;
     }
-    if (!state.mounted && (key === 'read-pak' || key === 'read-hello' || key === 'read-readme' || key === 'read-py-hello' || key === 'read-py-json')) {
+    if (!state.mounted && (key === 'read-pak' || key === 'read-hello' || key === 'read-readme' || key === 'read-py-hello' || key === 'read-py-json' || key === 'read-f3-hello' || key === 'fuse-target')) {
       state.mounted = true;
     }
     if (key === 'read-pak') {
@@ -476,6 +667,20 @@
       renderBody();
       return;
     }
+    if (key === 'bitrot-heal') {
+      state.cowHealedCount += 2;
+      state.selectedId = 'auth';
+      state.extraLines.push({ type: 'cmd', prompt: '$', text: 'cowgit slab verify agent-a --repair' });
+      state.extraLines.push({
+        type: 'line',
+        cls: 'ln-ok',
+        text: zh
+          ? '[ecc] 检测到 2 个 4 KiB 静默坏页 -> RAID-6 P+Q 条带就地无损修复（累计自愈 ' + state.cowHealedCount + ' 页，0 字节丢失）'
+          : '[ecc] Detected 2 corrupted 4 KiB pages -> RAID-6 P+Q healed in-place (' + state.cowHealedCount + ' pages healed, 0 B lost)'
+      });
+      renderBody();
+      return;
+    }
     if (key === 'break-agent') {
       state.cowDirty = true;
       state.selectedId = 'auth';
@@ -501,6 +706,58 @@
           : '[reset] Reset complete — dirty edits & untracked files cleared, base repo untouched'
       });
       renderBody();
+      return;
+    }
+    if (key === 'env-reseal') {
+      state.envSeals += 1;
+      state.envDirty = true;
+      state.selectedId = 'env-snap';
+      state.extraLines.push({ type: 'cmd', prompt: '$', text: 'cowgit env seal ./node_modules --bind .' });
+      state.extraLines.push({
+        type: 'line',
+        cls: 'ln-ok',
+        text: zh
+          ? '[dedup] 第 ' + state.envSeals + ' 次封装完成：48,320 文件内容哈希全命中，added_image_bytes = 0 B'
+          : '[dedup] Seal #' + state.envSeals + ' complete: 48,320/48,320 objects reused, added_image_bytes = 0 B'
+      });
+      renderBody();
+      return;
+    }
+    if (key === 'env-reset') {
+      state.envDirty = false;
+      state.selectedId = 'env-nm';
+      state.extraLines.push({ type: 'cmd', prompt: '$', text: 'cowgit env reset agent-a --mount node_modules' });
+      state.extraLines.push({
+        type: 'line',
+        cls: 'ln-ok',
+        text: zh
+          ? '[env] 已清空 node_modules 私有 CoW 写层，源码改动与共享 .plyenv 快照完好保留'
+          : '[env] Cleared private CoW writes under node_modules; source edits & shared .plyenv preserved'
+      });
+      renderBody();
+      return;
+    }
+    if (key === 'fuse-target') {
+      state.fuseTargetIdx = (state.fuseTargetIdx + 1) % FUSE_TARGETS.length;
+      var tgt = FUSE_TARGETS[state.fuseTargetIdx];
+      state.selectedId = 'f3-pc';
+      state.extraLines.push({ type: 'cmd', prompt: '$', text: tgt.buildCmd });
+      state.extraLines.push({
+        type: 'line',
+        cls: 'ln-ok',
+        text: zh
+          ? '[target] 切换至 ' + tgt.labelZh + ' -> 同一份 hello_fuse3.c 零改码挂载于 ' + tgt.mountPath
+          : '[target] Switched to ' + tgt.labelEn + ' -> same hello_fuse3.c live at ' + tgt.mountPath
+      });
+      renderBody();
+      return;
+    }
+    if (key === 'read-f3-hello') {
+      state.selectedId = 'f3-hello';
+      var t = FUSE_TARGETS[state.fuseTargetIdx];
+      state.extraLines.push({ type: 'cmd', prompt: '$', text: 'cat ' + t.mountPath + (t.mountPath.slice(-1) === '\\' ? 'hello.txt' : '/hello.txt') });
+      state.extraLines.push({ type: 'line', cls: 'ln-code', text: 'Hello from Drop-in <fuse3/fuse.h> on PlyFS!' });
+      renderBody();
     }
   }
 
@@ -520,6 +777,21 @@
         { k: zh ? '安全校验基线' : 'Safety Baseline', v: zh ? '2,000 万次 Fuzz | 0 崩溃' : '20M libFuzzer | 0 crashes', ok: false }
       ];
     }
+    if (state.scenario === 'env') {
+      return [
+        { k: zh ? 'NTFS 碎文件占用' : 'Loose Files on Disk', v: zh ? '0 个 (48,320 -> 单镜像)' : '0 (48,320 -> 1 snapshot)', ok: true },
+        { k: zh ? '去重压缩体积' : 'Dedup Snapshot Size', v: '186 MB / 1.42 GB (-86.9%)', ok: true },
+        { k: zh ? '依赖 CoW 状态' : 'Env Submount CoW', v: state.envDirty ? (zh ? '存在私有写入 (可秒重置)' : 'Private CoW edits (resettable)') : (zh ? '纯净只读共享' : 'Clean shared snapshot'), ok: !state.envDirty }
+      ];
+    }
+    if (state.scenario === 'fuse3') {
+      var ft = FUSE_TARGETS[state.fuseTargetIdx];
+      return [
+        { k: zh ? '源码跨平台改动' : 'Source Changes', v: zh ? '0 行 (#ifdef _WIN32 = 0)' : '0 lines (#ifdef _WIN32 = 0)', ok: true },
+        { k: zh ? '兼容 FUSE 接口' : 'FUSE Compatibility', v: 'FUSE3 HL/LL + FUSE2 + wire 7.31', ok: false },
+        { k: zh ? '当前目标后端' : 'Active Backend', v: state.mounted ? ft.engine : (zh ? '已停止' : 'Stopped'), ok: state.mounted }
+      ];
+    }
     if (state.scenario === 'python-sdk') {
       return [
         { k: zh ? '底层磁盘写入' : 'Lower Disk Writes', v: '0 B', ok: true },
@@ -529,8 +801,8 @@
     }
     return [
       { k: zh ? '依赖目录拷贝' : 'Shared Deps Copy', v: zh ? '0 B (零拷贝复用 3.5 GB)' : '0 B (3.5 GB reused)', ok: true },
-      { k: zh ? 'CoW 隔离变更' : 'Isolated Delta Layer', v: state.cowDirty ? (zh ? '2 项隔离变更' : '2 isolated changes') : (zh ? '0 个脏文件' : '0 dirty files'), ok: !state.cowDirty },
-      { k: zh ? '原始仓库' : 'Base repository', v: zh ? '未修改' : 'Unchanged', ok: true }
+      { k: zh ? 'PLYSLAB3 ECC 状态' : 'PLYSLAB3 ECC Health', v: state.cowHealedCount > 0 ? (zh ? '已静默自愈 ' + state.cowHealedCount + ' 页 (0 丢失)' : state.cowHealedCount + ' pages self-healed (0 B lost)') : (zh ? 'RS(255,223) + P+Q 正常' : 'RS(255,223) + P+Q healthy'), ok: true },
+      { k: zh ? 'CoW 隔离变更' : 'Isolated Delta Layer', v: state.cowDirty ? (zh ? '2 项隔离变更' : '2 isolated changes') : (zh ? '0 个脏文件' : '0 dirty files'), ok: !state.cowDirty }
     ];
   }
 
@@ -559,19 +831,22 @@
     consoleOut.appendChild(cmdLine);
 
     if (state.typingDone) {
-      for (var i = 0; i < sc.stdout.length; i++) {
+      var shownCount = Math.min(sc.stdout.length, state.visibleStdoutCount);
+      for (var i = 0; i < shownCount; i++) {
         var row = sc.stdout[i];
         consoleOut.appendChild(el('div', 'wb-line ' + row.cls, zh ? row.zh : row.en));
       }
-      for (var j = 0; j < state.extraLines.length; j++) {
-        var ex = state.extraLines[j];
-        if (ex.type === 'cmd') {
-          var exCmd = el('div', 'wb-line');
-          exCmd.appendChild(el('span', 'wb-prompt', ex.prompt));
-          exCmd.appendChild(el('span', 'wb-cmd', ex.text));
-          consoleOut.appendChild(exCmd);
-        } else {
-          consoleOut.appendChild(el('div', 'wb-line ' + ex.cls, ex.text));
+      if (shownCount >= sc.stdout.length) {
+        for (var j = 0; j < state.extraLines.length; j++) {
+          var ex = state.extraLines[j];
+          if (ex.type === 'cmd') {
+            var exCmd = el('div', 'wb-line');
+            exCmd.appendChild(el('span', 'wb-prompt', ex.prompt));
+            exCmd.appendChild(el('span', 'wb-cmd', ex.text));
+            consoleOut.appendChild(exCmd);
+          } else {
+            consoleOut.appendChild(el('div', 'wb-line ' + ex.cls, ex.text));
+          }
         }
       }
     }
@@ -590,9 +865,11 @@
 
     if (rightTitle) rightTitle.textContent = zh ? sc.paneTitleZh : sc.paneTitleEn;
     if (rightDot) {
-      rightDot.className = 'wb-dot' + (!state.mounted ? ' off' : (state.cowDirty ? ' warn' : ''));
+      rightDot.className = 'wb-dot' + (!state.mounted ? ' off' : ((state.cowDirty || state.envDirty) ? ' warn' : ''));
     }
-    if (engineBadge) engineBadge.textContent = sc.engine;
+    if (engineBadge) {
+      engineBadge.textContent = (state.scenario === 'fuse3') ? FUSE_TARGETS[state.fuseTargetIdx].engine : sc.engine;
+    }
     if (pathBar) pathBar.textContent = zh ? sc.explorerPathZh : sc.explorerPathEn;
     if (!explorerBody) return;
 
@@ -707,7 +984,7 @@
     var tabs = el('div', 'wb-tabs');
     tabs.setAttribute('role', 'tablist');
 
-    var keys = ['http-zip', 'qcow2', 'python-sdk', 'cowgit'];
+    var keys = ['http-zip', 'qcow2', 'cowgit', 'env', 'fuse3', 'python-sdk'];
     for (var i = 0; i < keys.length; i++) {
       (function (k) {
         var sc = SCENARIOS[k];
@@ -831,14 +1108,28 @@
     state.scenario = key;
     state.mounted = true;
     state.cowDirty = false;
+    state.cowHealedCount = 0;
+    state.envSeals = 1;
+    state.envDirty = false;
+    state.fuseTargetIdx = 0;
     state.fetchedMb = 1.8;
     state.extraLines = [];
-    state.selectedId = key === 'cowgit' ? 'auth' : (key === 'qcow2' ? 'hello' : (key === 'python-sdk' ? 'py-hello' : 'readme'));
+    state.selectedId = key === 'cowgit'
+      ? 'auth'
+      : (key === 'qcow2'
+        ? 'hello'
+        : (key === 'env'
+          ? 'env-snap'
+          : (key === 'fuse3'
+            ? 'f3-hello'
+            : (key === 'python-sdk' ? 'py-hello' : 'readme'))));
 
     syncTabsChrome();
 
+    var stdoutTotal = SCENARIOS[key].stdout.length;
     if (!animate || prefersReducedMotion()) {
       state.typingDone = true;
+      state.visibleStdoutCount = stdoutTotal;
       renderBody();
       return;
     }
@@ -846,19 +1137,29 @@
     var cmdLen = SCENARIOS[key].cmd.length;
     var pos = 0;
     state.typingDone = false;
+    state.visibleStdoutCount = 0;
     renderBody();
 
-    var step = Math.max(2, Math.ceil(cmdLen / 34));
+    var charIntervalMs = cmdLen > 75 ? 36 : 46;
     var iv = setInterval(function () {
-      pos += step;
+      pos += 1;
       if (pos >= cmdLen) {
         clearInterval(iv);
         state.typingDone = true;
         renderConsole();
+        for (var i = 1; i <= stdoutTotal; i++) {
+          (function (count) {
+            var t = setTimeout(function () {
+              state.visibleStdoutCount = count;
+              renderConsole();
+            }, 280 + (count - 1) * 340);
+            timers.push(t);
+          })(i);
+        }
         return;
       }
       renderConsole(pos);
-    }, 24);
+    }, charIntervalMs);
     timers.push(iv);
   }
 

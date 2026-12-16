@@ -198,8 +198,8 @@
 
   <main class="wrap">
     <div class="notice" role="note">
-      <span data-en><strong>New in v0.5.0-r1:</strong> <code>PLYSLAB3</code> self-healing ECC SlabUpper (Dual-Slot Superblock + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>) plus <code>cowgit doctor</code>, <code>compact</code> &amp; best-effort <code>salvage</code> across Windows, Linux FUSE3, and macOS Universal.</span>
-      <span data-zh><strong>v0.5.0-r1 重磅更新：</strong>引入 <code>PLYSLAB3</code> 自愈纠错单文件 CoW 引擎（双槽超级块 + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>），并新增 <code>cowgit doctor</code>、<code>compact</code> 与最佳努力 <code>salvage</code> 数据抢救，覆盖 Windows、Linux FUSE3 与 macOS Universal。</span>
+      <span data-en><strong>New in v0.5.0-r1:</strong> <code>PLYSLAB3</code> self-healing ECC SlabUpper (Dual-Slot Superblock + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>) plus <code>cowgit slab verify|repair|compact</code>, <code>cowgit env seal</code> &amp; best-effort <code>cowgit salvage</code> across Windows, Linux FUSE3, and macOS Universal.</span>
+      <span data-zh><strong>v0.5.0-r1 重磅更新：</strong>引入 <code>PLYSLAB3</code> 自愈纠错单文件 CoW 引擎（双槽超级块 + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>），新增 <code>cowgit slab verify|repair|compact</code>、<code>cowgit env seal</code> 与最佳努力 <code>cowgit salvage</code> 数据抢救，覆盖 Windows、Linux FUSE3 与 macOS Universal。</span>
     </div>
     <section class="hero">
       <span class="status-tag"><span data-en>Shipped in v0.5.0-r1 · PLYSLAB3 ECC</span><span data-zh>v0.5.0-r1 已发布 · PLYSLAB3 自愈引擎</span></span>
@@ -236,7 +236,8 @@ cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
 cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
-cowgit compact agent-a
+cowgit slab verify agent-a
+cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
             <pre data-zh><code># 1. 一键安装 PlyFS v0.5.0-r1 完整桌面版（内置 CowGit 与 WinFsp 2.2）
 irm https://plyfs.github.io/install-full.ps1 | iex
@@ -245,12 +246,13 @@ irm https://plyfs.github.io/install-full.ps1 | iex
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. 持久化沙盒（快照/一键回滚）、在线压缩与 13 工具 MCP 自动注册
+# 3. 持久化沙盒（快照/一键回滚）、ECC 校验与在线压缩、14 工具 MCP 自动注册
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
 cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
-cowgit compact agent-a
+cowgit slab verify agent-a
+cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
@@ -270,7 +272,8 @@ cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
 cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
-cowgit compact agent-a
+cowgit slab verify agent-a
+cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
             <pre data-zh><code># 1. 一键安装 PlyFS v0.5.0-r1（非特权 FUSE3 + PLYSLAB3 自愈上层）
 curl -fsSL https://plyfs.github.io/install.sh | sh
@@ -280,12 +283,13 @@ export PATH="$HOME/.local/bin:$PATH"
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. 持久化沙盒、快照回滚、在线碎片整理与 13 工具 MCP 自动注册
+# 3. 持久化沙盒、快照回滚、ECC 校验压缩与 14 工具 MCP 自动注册
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
 cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
-cowgit compact agent-a
+cowgit slab verify agent-a
+cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
@@ -415,7 +419,7 @@ cowgit mcp install --all</code></pre>
           <h3><span data-en>PLYSLAB3 Self-Healing ECC &amp; Operations</span><span data-zh>PLYSLAB3 自愈单文件 CoW 与运维工具</span></h3>
           <ul>
             <li><span data-en><strong>Defense-in-depth ECC (~3.1% overhead):</strong> Dual-Slot 128B Superblock (CRC32 ping-pong), interleaved <code>RS(255,223)</code> footer ECC (survives up to 16 corrupted bytes per codeword), RAID-6 <code>P+Q</code> stripe parity (transparently heals 1–2 corrupted 4 KiB pages on read), L2 external blobs (&gt;8 MiB), and <code>SLB2</code> WAL resync.</span><span data-zh><strong>纵深纠错冗余（仅 ~3.1% 空间开销）：</strong>128B 双槽超级块乒乓写入、交织 <code>RS(255,223)</code> 尾部索引纠错、RAID-6 <code>P+Q</code> 条带奇偶校验（读盘时静默修复 1–2 个损坏 4 KiB 数据页）、&gt;8 MiB L2 外置大文件分离与 <code>SLB2</code> WAL 重同步。</span></li>
-            <li><span data-en><strong>Built-in maintenance &amp; recovery:</strong> <code>cowgit doctor</code> (JSON/human slab health + ECC stats), <code>cowgit compact</code> (online space reclamation), and <code>cowgit salvage &lt;name&gt; --out &lt;dir&gt;</code> (best-effort export with <code>SALVAGE_MANIFEST.txt</code> &amp; Windows <code>&gt;260</code>-char long paths).</span><span data-zh><strong>开箱即用的运维与抢救命令：</strong><code>cowgit doctor</code>（含 JSON 报告与 ECC 健康统计）、<code>cowgit compact</code>（在线空间回收）以及 <code>cowgit salvage &lt;name&gt; --out &lt;dir&gt;</code>（最佳努力全量导出，附 <code>SALVAGE_MANIFEST.txt</code> 并支持 Windows <code>&gt;260</code> 字符超长路径）。</span></li>
+            <li><span data-en><strong>Built-in maintenance &amp; recovery:</strong> <code>cowgit doctor</code>, <code>cowgit slab stats|verify|repair|compact</code> (ECC stats, live self-heal &amp; online space reclamation), <code>cowgit env seal|snapshots|reset|prune</code> (dedup <code>.plyenv</code> dependency images), and <code>cowgit salvage &lt;name&gt; --out &lt;dir&gt;</code> (best-effort export with <code>SALVAGE_MANIFEST.txt</code> &amp; Windows <code>&gt;260</code>-char paths).</span><span data-zh><strong>开箱即用的运维、依赖镜像与抢救命令：</strong><code>cowgit doctor</code>、<code>cowgit slab stats|verify|repair|compact</code>（ECC 体检、就地修复与在线压缩）、<code>cowgit env seal|snapshots|reset|prune</code>（去重 <code>.plyenv</code> 依赖镜像）以及 <code>cowgit salvage &lt;name&gt; --out &lt;dir&gt;</code>（最佳努力全量导出，支持 Windows <code>&gt;260</code> 字符超长路径）。</span></li>
           </ul>
         </div>
         <div class="card">
