@@ -4,15 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PlyFS Android — Mount super.img, Sparse, EROFS, Ext4 &amp; F2FS Without Unpacking</title>
-  <meta name="description" content="Inspect and mount Android super.img, Sparse images, EROFS, Ext4, and F2FS partitions directly on Windows (ProjFS) or Linux FUSE3 with a pure-MIT, 20M-fuzzed core.">
+  <meta name="description" content="Inspect and mount Android super.img, Sparse images, EROFS, Ext4, and F2FS partitions directly on Windows (WinFsp / Dokany / driverless ProjFS) or Linux FUSE3 with a 26,000+ LOC from-scratch pure-MIT, 20M-fuzzed core.">
   <meta name="keywords" content="android super.img mount, erofs windows, sparse image mount, lpunpack alternative, simg2img alternative, ext4 f2fs windows, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://plyfs.github.io/android/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://plyfs.github.io/android/">
   <meta property="og:title" content="PlyFS Android — Mount super.img, Sparse, EROFS, Ext4 &amp; F2FS Without Unpacking">
-  <meta property="og:description" content="Inspect and mount Android super.img, Sparse images, EROFS, Ext4, and F2FS partitions directly on Windows (ProjFS) or Linux FUSE3 with a pure-MIT, 20M-fuzzed core.">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:description" content="Inspect and mount Android super.img, Sparse images, EROFS, Ext4, and F2FS partitions directly on Windows (WinFsp / Dokany / driverless ProjFS) or Linux FUSE3 with a pure-MIT, 20M-fuzzed core.">
+  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PlyFS — Mount more. Extract less.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
   <style>
     :root {
       --bg: #0d1117;
@@ -63,6 +68,25 @@
     }
     .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
     .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .gh-nav {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 0.84rem;
+    }
+    .gh-nav:hover { border-color: var(--accent); text-decoration: none; }
+    .star-banner {
+      margin-top: 24px; padding: 16px 20px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(57,197,207,0.10), rgba(88,166,255,0.08));
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .star-banner p { margin: 0; font-size: 0.92rem; color: var(--text); max-width: 62ch; }
+    .star-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn-star {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px;
+      font-weight: 600; font-size: 0.88rem; border: 1px solid rgba(210,153,34,0.55);
+      background: rgba(210,153,34,0.14); color: #f0c659;
+    }
+    .btn-star:hover { background: rgba(210,153,34,0.24); border-color: #f0c659; text-decoration: none; }
     .lang-btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
@@ -77,6 +101,16 @@
       max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
     }
     .cmd-stack { display: grid; gap: 10px; max-width: 820px; margin-bottom: 22px; }
+    .os-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; max-width: 820px; margin-bottom: 10px; }
+    .os-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .os-tab {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+    }
+    .os-tab.active { color: var(--text); border-color: var(--accent); background: rgba(57, 197, 207, 0.14); }
+    .os-badge { font-size: 0.78rem; color: var(--accent); }
+    .os-pane { display: none; }
+    .os-pane.active { display: block; }
     .cmd-box {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
       background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
@@ -135,30 +169,37 @@
     body.zh [data-zh] { display: revert; }
     body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
   </style>
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
   <header>
-    <div class="wrap nav">
+    <div class="wrap site-nav">
       <div class="brand">
-        <a href="../">PlyFS</a>
-        <span class="status-tag">v0.2.5</span>
+        <a class="brand-link" href="../">
+          <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
+          <span>PlyFS</span>
+        </a>
+        <span class="nav-ver">v0.5.0-r1</span>
       </div>
       <nav class="nav-links">
-        <a href="../gaming/">Gaming</a>
-        <a href="../android/" aria-current="page">Android</a>
-        <a href="../sshfs/">SSHFS</a>
-        <a href="../agents/">AI Agents</a>
-        <a href="../windows-fuse/">Windows FUSE</a>
-        <a href="../archive-mount/">Archive Mount</a>
-        <a href="https://github.com/plyfs/plyfs">GitHub</a>
-        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+        <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
+        <a href="../gaming/"><span data-en>Gaming</span><span data-zh>游戏</span></a>
+        <a href="../archive-mount/"><span data-en>Archives</span><span data-zh>压缩包</span></a>
+        <a href="../android/" aria-current="page"><span data-en>Android</span><span data-zh>Android</span></a>
+        <a href="../sshfs/"><span data-en>SSHFS</span><span data-zh>SSHFS</span></a>
+        <a href="../agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
+        <a href="../windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
+        <span class="nav-actions">
+          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <button class="lang-btn" id="langBtn" type="button">中文</button>
+        </span>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Ready in v0.2.5</span>
+      <span class="status-tag">Ready in v0.5.0-r1</span>
       <h1>
         <span data-en>Mount Android super.img, Sparse, EROFS, Ext4 &amp; F2FS Without Unpacking</span>
         <span data-zh>Android ROM / super.img / EROFS / Ext4 / F2FS 免解包直挂</span>
@@ -168,37 +209,102 @@
         <span data-zh>告别 simg2img + lpunpack + Linux sudo mount -o loop 消耗数倍临时空间与 WSL 折腾。PlyFS 纯 MIT 核心原生直穿 Android Sparse、super 动态分区及 EROFS/Ext4/F2FS，Windows 免驱直挂、Linux FUSE3 无 sudo 直挂。</span>
       </p>
 
-      <div class="cmd-stack">
-        <div class="cmd-box">
-          <pre><code>plyfs inspect super.img
-plyfs mount super.img#part=1 C:\mnt\android --direct
-plyfs mount super.img#part=1 /tmp/android-mnt
-plyfs inspect https://example.com/firmware.img --allow-remote</code></pre>
-          <button class="copy-btn" type="button" data-copy>Copy</button>
+      <div class="os-bar">
+        <div class="os-tabs">
+          <button class="os-tab active" type="button" data-os-target="win">Windows (PowerShell)</button>
+          <button class="os-tab" type="button" data-os-target="linux">Linux (FUSE3)</button>
+          <button class="os-tab" type="button" data-os-target="mac">macOS (Zero-FUSE CLI)</button>
         </div>
-        <div class="cmd-box">
-          <pre><code>irm https://plyfs.github.io/install.ps1 | iex</code></pre>
-          <button class="copy-btn" type="button" data-copy>Copy</button>
+        <span class="os-badge" data-os-status></span>
+      </div>
+
+      <div class="cmd-stack">
+        <div class="os-pane active" data-os-pane="win">
+          <div class="cmd-box">
+            <pre data-en><code># 1. Install Pure-MIT PlyFS CLI (no UAC / no third-party driver needed)
+irm https://plyfs.github.io/install.ps1 | iex
+
+# 2. Verify environment &amp; inspect dynamic partitions inside super.img
+plyfs doctor
+plyfs inspect super.img
+# Or inspect a remote firmware image via HTTP Range without downloading it:
+# plyfs inspect --allow-remote https://example.com/firmware.img
+
+# 3. Mount partition #1 directly (press Ctrl+C to unmount cleanly)
+plyfs mount -d super.img#part=1 C:\mnt\android</code></pre>
+            <pre data-zh><code># 1. 一键安装纯 MIT PlyFS CLI（免管理员权限、免装第三方驱动）
+irm https://plyfs.github.io/install.ps1 | iex
+
+# 2. 环境自检，并直接探测 super.img 内部动态分区结构
+plyfs doctor
+plyfs inspect super.img
+# 也可通过 HTTP Range 免下载直接探测远程刷机包：
+# plyfs inspect --allow-remote https://example.com/firmware.img
+
+# 3. 免解包直挂第 1 分区（按 Ctrl+C 干净卸载）
+plyfs mount -d super.img#part=1 C:\mnt\android</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+        </div>
+        <div class="os-pane" data-os-pane="linux">
+          <div class="cmd-box">
+            <pre data-en><code># 1. Install PlyFS v0.5.0-r1 (unprivileged FUSE3, glibc or static musl)
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+# 2. Inspect &amp; mount Android super.img without sudo or unpacking
+plyfs inspect super.img
+plyfs mount super.img#part=1 /tmp/android-mnt &amp;&amp; ls -la /tmp/android-mnt</code></pre>
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.0-r1（非特权 FUSE3，自动选择 glibc 或静态 musl）
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+# 2. 免 sudo、免解包探测并直挂 Android super.img 第 1 分区
+plyfs inspect super.img
+plyfs mount super.img#part=1 /tmp/android-mnt &amp;&amp; ls -la /tmp/android-mnt</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+        </div>
+        <div class="os-pane" data-os-pane="mac">
+          <div class="cmd-box">
+            <pre data-en><code># 1. Install Universal (arm64 + x86_64) PlyFS zero-FUSE CLI
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+# 2. Inspect, browse &amp; read files inside super.img without macFUSE or unpacking
+plyfs inspect super.img
+plyfs ls super.img#part=1 /
+plyfs cat super.img#part=1 /system/build.prop</code></pre>
+            <pre data-zh><code># 1. 一键安装 Universal 通用版 PlyFS 免 FUSE 工具链
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+# 2. 无需 macFUSE 与解包，直接探测、列目录并读取 super.img 内文件
+plyfs inspect super.img
+plyfs ls super.img#part=1 /
+plyfs cat super.img#part=1 /system/build.prop</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
         </div>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.5">
-          <span data-en>Download v0.2.5 (Pure MIT)</span>
-          <span data-zh>下载 v0.2.5（纯 MIT 核心）</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
+          <span data-en>Download v0.5.0-r1 for Windows (.exe)</span>
+          <span data-zh>一键下载 Windows v0.5.0-r1 安装包 (.exe)</span>
+        </a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
+          <span data-en>All v0.5.0-r1 Assets (Pure MIT .zip)</span>
+          <span data-zh>全部版本 / 纯 MIT 便携包</span>
         </a>
         <a class="btn" href="https://github.com/plyfs/plyfs/discussions/6">
           <span data-en>Android &amp; FUSE3 Discussion</span>
           <span data-zh>Android 与 FUSE3 专题讨论</span>
         </a>
-        <a class="btn" href="../#install">
-          <span data-en>Linux / macOS Install</span>
-          <span data-zh>Linux / macOS 安装命令</span>
-        </a>
       </div>
       <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
-        <span data-en>Shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>If your terminal cannot reach <code>github.io</code>, download the installer or offline <code>.zip</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.2.5">GitHub Releases</a>.</span>
-        <span data-zh>Shell 一键安装：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>若终端无法直连 <code>github.io</code>，可直接从 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.2.5">GitHub Releases</a> 浏览器下载安装包或离线 <code>.zip</code>。</span>
+        <span data-en>Shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>If your terminal cannot reach <code>github.io</code>, download the installer or offline <code>.zip</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">GitHub Releases</a>.</span>
+        <span data-zh>Shell 一键安装：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>若终端无法直连 <code>github.io</code>，可直接从 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">GitHub Releases</a> 浏览器下载安装包或离线 <code>.zip</code>。</span>
       </p>
     </section>
 
@@ -212,7 +318,7 @@ plyfs inspect https://example.com/firmware.img --allow-remote</code></pre>
           <thead>
             <tr>
               <th><span data-en>Dimension</span><span data-zh>对比维度</span></th>
-              <th><span data-en>PlyFS (v0.2.5 MIT Core)</span><span data-zh>PlyFS（v0.2.5 纯 MIT 核心）</span></th>
+              <th><span data-en>PlyFS (v0.5 MIT Core)</span><span data-zh>PlyFS（v0.5 纯 MIT 核心）</span></th>
               <th><code>simg2img + lpunpack + mount -o loop</code></th>
               <th><code>7-Zip</code></th>
             </tr>
@@ -257,7 +363,7 @@ plyfs inspect https://example.com/firmware.img --allow-remote</code></pre>
           <h3><span data-en>Built-in Pure MIT Stack</span><span data-zh>纯 MIT 内置解析栈（无需 GPL 插件）</span></h3>
           <ul>
             <li><span data-en><strong>Containers:</strong> Android Sparse images + <code>super.img</code> dynamic partition tables (<code>#part=1</code> addressing).</span><span data-zh><strong>容器层：</strong>Android Sparse 镜像与 <code>super</code> 动态分区表（支持 <code>#part=N</code> 直接寻址）。</span></li>
-            <li><span data-en><strong>Filesystems:</strong> EROFS, Ext2, Ext3, Ext4, and F2FS implemented cleanly in MIT C++17.</span><span data-zh><strong>文件系统层：</strong>纯 MIT C++17 实现的 EROFS、Ext2、Ext3、Ext4 与 F2FS 只读解析器。</span></li>
+            <li><span data-en><strong>Filesystems:</strong> EROFS, Ext2, Ext3, Ext4, and F2FS written from scratch in pure MIT C++17 (zero <code>libguestfs</code> or external CLI wrapping).</span><span data-zh><strong>文件系统层：</strong>从零自研的纯 MIT C++17 EROFS、Ext2、Ext3、Ext4 与 F2FS 只读解析器（不封装外部 CLI 或 <code>libguestfs</code>）。</span></li>
             <li><span data-en><strong>Remote inspection:</strong> <code>--allow-remote</code> queries firmware metadata over HTTP Range without downloading the entire ROM.</span><span data-zh><strong>远程按需探测：</strong><code>--allow-remote</code> 通过 HTTP Range 直接列出远程镜像结构，无需全量下载。</span></li>
           </ul>
         </div>
@@ -266,13 +372,23 @@ plyfs inspect https://example.com/firmware.img --allow-remote</code></pre>
           <ul>
             <li><span data-en><strong>20M Fuzzing Pass:</strong> Each parser passed 1,000,000 Clang 19 libFuzzer + ASan/UBSan iterations (20M total mutations, 0 crashes, 0 UB).</span><span data-zh><strong>2,000 万次模糊测试：</strong>每个解析器均通过 100 万次 Clang 19 libFuzzer + ASan/UBSan（累计 2,000 万次变异，0 崩溃 / 0 UB）。</span></li>
             <li><span data-en><strong>RejectEscape Symlink Guard:</strong> Blocks path-traversal symlinks inside untrusted firmware images from escaping the mount root.</span><span data-zh><strong>RejectEscape 越狱拦截：</strong>自动拦截镜像内指向挂载点外部的恶意符号链接，防止目录穿越。</span></li>
-            <li><span data-en><strong>Verified Cross-Platform:</strong> Windows ProjFS needs no third-party driver; Linux FUSE3 verified on real WSL2 Alpine mounts without <code>sudo</code>.</span><span data-zh><strong>实机双端验证：</strong>Windows 走 ProjFS 免装驱动免管理员；Linux FUSE3 已在 WSL2 Alpine 实机完成无 <code>sudo</code> 真实挂载。</span></li>
+            <li><span data-en><strong>Verified Cross-Platform:</strong> Windows driverless ProjFS (or WinFsp 2.2) needs no admin for user-space inspect/mount; Linux FUSE3 ships as <code>glibc &gt;= 2.28</code> and zero-<code>.so</code> static <code>musl</code> binaries verified on real WSL2 Alpine mounts without <code>sudo</code>.</span><span data-zh><strong>实机双端验证：</strong>Windows 走 ProjFS 免装驱动免管理员（也支持 WinFsp 2.2）；Linux FUSE3 提供 <code>glibc &gt;= 2.28</code> 与 0 <code>.so</code> 静态 <code>musl</code> 二进制，已在 WSL2 Alpine 实机完成无 <code>sudo</code> 真实挂载。</span></li>
           </ul>
         </div>
       </div>
       <div class="notice">
         <span data-en><strong>Remote &amp; Read-Only Boundary:</strong> All Android image parsers run read-only in user space. Remote HTTP Range inspection requires explicit opt-in via <code>--allow-remote</code>.</span>
         <span data-zh><strong>安全与只读边界：</strong>所有 Android 镜像解析器均在用户态只读运行，不修改原镜像；远程 HTTP Range 访问默认关闭，需显式传入 <code>--allow-remote</code> 开启。</span>
+      </div>
+      <div class="star-banner">
+        <p>
+          <span data-en><strong>Saved time unpacking ROMs?</strong> A GitHub Star helps more Android developers and researchers find PlyFS.</span>
+          <span data-zh><strong>省去了反复解包刷机包的麻烦？</strong>欢迎顺手去 GitHub 点个 Star，让更多玩机与 ROM 开发者看到这个纯 MIT 工具。</span>
+        </p>
+        <div class="star-actions">
+          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
+          <a class="btn" href="https://github.com/plyfs/plyfs/discussions/6" target="_blank" rel="noopener"><span data-en>ROM Feedback</span><span data-zh>ROM 兼容反馈</span></a>
+        </div>
       </div>
     </section>
   </main>
@@ -285,80 +401,14 @@ plyfs inspect https://example.com/firmware.img --allow-remote</code></pre>
         <a href="../gaming/">Gaming</a>
         <a href="../sshfs/">SSHFS</a>
         <a href="../agents/">AI Agents</a>
-        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../windows-fuse/">FUSE SDK</a>
         <a href="../archive-mount/">Archive Mount</a>
         <a href="https://github.com/plyfs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <script>
-    (function () {
-      var langBtn = document.getElementById('langBtn');
-      function applyLang(isZh) {
-        document.body.classList.toggle('zh', isZh);
-        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
-        if (langBtn) {
-          langBtn.textContent = isZh ? 'English' : '中文';
-        }
-      }
-      var savedLang = null;
-      try {
-        savedLang = localStorage.getItem('plyfs_lang');
-      } catch (e) {}
-      var initialZh = savedLang
-        ? savedLang === 'zh'
-        : !!(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
-      applyLang(initialZh);
-      if (langBtn) {
-        langBtn.addEventListener('click', function () {
-          var nextZh = !document.body.classList.contains('zh');
-          applyLang(nextZh);
-          try {
-            localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en');
-          } catch (e) {}
-        });
-      }
-      function fallbackCopy(text, btn) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          if (document.execCommand('copy')) {
-            btn.textContent = 'Copied!';
-            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-          }
-        } catch (e) {}
-        document.body.removeChild(ta);
-      }
-      document.querySelectorAll('[data-copy]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var box = btn.closest('.cmd-box');
-          var el = box ? box.querySelector('pre, code') : null;
-          var text = el ? el.textContent.trim() : '';
-          if (!text) return;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            try {
-              navigator.clipboard.writeText(text).then(function () {
-                btn.textContent = 'Copied!';
-                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-              }, function () {
-                fallbackCopy(text, btn);
-              });
-            } catch (e) {
-              fallbackCopy(text, btn);
-            }
-          } else {
-            fallbackCopy(text, btn);
-          }
-        });
-      });
-    })();
-  </script>
+  <script src="../assets/prism.min.js"></script>
+  <script src="../assets/site.js"></script>
 </body>
 </html>

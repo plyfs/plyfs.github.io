@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://plyfs.github.io/</loc></url>
+  <url><loc>https://plyfs.github.io/gaming/</loc></url>
+  <url><loc>https://plyfs.github.io/archive-mount/</loc></url>
+  <url><loc>https://plyfs.github.io/android/</loc></url>
+  <url><loc>https://plyfs.github.io/sshfs/</loc></url>
+  <url><loc>https://plyfs.github.io/agents/</loc></url>
+  <url><loc>https://plyfs.github.io/windows-fuse/</loc></url>
+</urlset>

@@ -3,16 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.5)</title>
-  <meta name="description" content="Available in PlyFS v0.2.5: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
-  <meta name="keywords" content="sshfs-win alternative, windows sshfs, sftp mount windows, projfs sftp, open-ssh 9.2 sshfs, plyfs">
+  <title>PlyFS SSHFS — Modern SFTP Mounting on Windows (v0.5)</title>
+  <meta name="description" content="Available in PlyFS v0.5: mount sftp://user@host/path or user@host:/path onto X: on Windows with WinFsp 2.2 / Dokany 2 or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
+  <meta name="keywords" content="sshfs-win alternative, windows sshfs, sftp mount windows, winfsp sftp, projfs sftp, open-ssh 9.2 sshfs, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://plyfs.github.io/sshfs/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://plyfs.github.io/sshfs/">
-  <meta property="og:title" content="PlyFS SSHFS — Modern SFTP Mounting on Windows (Ready in v0.2.5)">
-  <meta property="og:description" content="Available in PlyFS v0.2.5: mount sftp://user@host/path or user@host:/path onto X: on Windows with Dokany or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:title" content="PlyFS SSHFS — Modern SFTP Mounting on Windows (v0.5)">
+  <meta property="og:description" content="Available in PlyFS v0.5: mount sftp://user@host/path or user@host:/path onto X: on Windows with WinFsp 2.2 / Dokany 2 or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
+  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PlyFS — Mount more. Extract less.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
   <style>
     :root {
       --bg: #0d1117;
@@ -62,6 +67,25 @@
     }
     .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
     .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .gh-nav {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 0.84rem;
+    }
+    .gh-nav:hover { border-color: var(--accent); text-decoration: none; }
+    .star-banner {
+      margin-top: 24px; padding: 16px 20px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(88,166,255,0.12), rgba(63,185,80,0.08));
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .star-banner p { margin: 0; font-size: 0.92rem; color: var(--text); max-width: 62ch; }
+    .star-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn-star {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px;
+      font-weight: 600; font-size: 0.88rem; border: 1px solid rgba(210,153,34,0.55);
+      background: rgba(210,153,34,0.14); color: #f0c659;
+    }
+    .btn-star:hover { background: rgba(210,153,34,0.24); border-color: #f0c659; text-decoration: none; }
     .lang-btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
@@ -75,7 +99,17 @@
     .hero p.lead {
       max-width: 68ch; margin: 0 0 22px; font-size: 1.06rem; color: var(--muted);
     }
-    .cmd-stack { display: grid; gap: 10px; max-width: 780px; margin-bottom: 22px; }
+    .cmd-stack { display: grid; gap: 10px; max-width: 820px; margin-bottom: 22px; }
+    .os-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; max-width: 820px; margin-bottom: 10px; }
+    .os-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .os-tab {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+    }
+    .os-tab.active { color: var(--text); border-color: var(--accent); background: rgba(88, 166, 255, 0.14); }
+    .os-badge { font-size: 0.78rem; color: var(--accent); }
+    .os-pane { display: none; }
+    .os-pane.active { display: block; }
     .cmd-box {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
       background: #0b0f14; border: 1px solid var(--border); border-radius: 6px;
@@ -134,59 +168,122 @@
     body.zh [data-zh] { display: revert; }
     body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
   </style>
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
   <header>
-    <div class="wrap nav">
+    <div class="wrap site-nav">
       <div class="brand">
-        <a href="../">PlyFS</a>
-        <span class="status-tag">v0.2.5</span>
+        <a class="brand-link" href="../">
+          <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
+          <span>PlyFS</span>
+        </a>
+        <span class="nav-ver">v0.5.0-r1</span>
       </div>
       <nav class="nav-links">
-        <a href="../gaming/">Gaming</a>
-        <a href="../android/">Android</a>
-        <a href="../sshfs/" aria-current="page">SSHFS</a>
-        <a href="../agents/">AI Agents</a>
-        <a href="../windows-fuse/">Windows FUSE</a>
-        <a href="../archive-mount/">Archive Mount</a>
-        <a href="https://github.com/plyfs/plyfs">GitHub</a>
-        <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+        <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
+        <a href="../gaming/"><span data-en>Gaming</span><span data-zh>游戏</span></a>
+        <a href="../archive-mount/"><span data-en>Archives</span><span data-zh>压缩包</span></a>
+        <a href="../android/"><span data-en>Android</span><span data-zh>Android</span></a>
+        <a href="../sshfs/" aria-current="page"><span data-en>SSHFS</span><span data-zh>SSHFS</span></a>
+        <a href="../agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
+        <a href="../windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
+        <span class="nav-actions">
+          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <button class="lang-btn" id="langBtn" type="button">中文</button>
+        </span>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Ready in v0.2.5</span>
+      <span class="status-tag">Ready in v0.5.0-r1</span>
       <h1>
         <span data-en>Modern SSHFS for Windows (sftp:// &amp; plyfs-sshfs)</span>
         <span data-zh>Windows 现代 SSHFS（sftp:// 与 plyfs-sshfs）</span>
       </h1>
       <p class="lead">
-        <span data-en>sshfs-win has been unmaintained since 2021, breaks on modern OpenSSH 9.2+ with Connection reset by peer, and leaves zombie drives behind. PlyFS v0.2.5 ships a pure-MIT libssh2 SFTP backend with Linux sshfs-compatible CLI, read-only default + opt-in writable <code>--rw</code> mode (Dokany 2 / WinFsp), and built-in driverless ProjFS automatic drive letters (X:).</span>
-        <span data-zh>老牌 sshfs-win 自 2021 年停更，连现代 OpenSSH 9.2+ 频繁报 Connection reset by peer 且断网留僵尸盘符。PlyFS v0.2.5 内置纯 MIT libssh2 SFTP 后端与兼容 Linux sshfs 的命令入口，默认安全只读并支持显式 <code>--rw</code> 可写挂载（Dokany 2 / WinFsp），以及免驱 ProjFS 内置自动盘符（X:，无需手动 subst）。</span>
+        <span data-en>sshfs-win has been unmaintained since 2021, breaks on modern OpenSSH 9.2+ with Connection reset by peer, and leaves zombie drives behind. PlyFS v0.5 ships a pure-MIT libssh2 SFTP backend with Linux sshfs-compatible CLI, read-only default + opt-in writable <code>--rw</code> mode (WinFsp 2.2 / Dokany 2), and built-in driverless ProjFS automatic drive letters (X:).</span>
+        <span data-zh>老牌 sshfs-win 自 2021 年停更，连现代 OpenSSH 9.2+ 频繁报 Connection reset by peer 且断网留僵尸盘符。PlyFS v0.5 内置纯 MIT libssh2 SFTP 后端与兼容 Linux sshfs 的命令入口，默认安全只读并支持显式 <code>--rw</code> 可写挂载（WinFsp 2.2 / Dokany 2），以及免驱 ProjFS 内置自动盘符（X:，无需手动 subst）。</span>
       </p>
 
+      <div class="os-bar">
+        <div class="os-tabs">
+          <button class="os-tab active" type="button" data-os-target="win">Windows (WinFsp 2.2 / ProjFS)</button>
+          <button class="os-tab" type="button" data-os-target="linux">Linux (Note)</button>
+          <button class="os-tab" type="button" data-os-target="mac">macOS (Note)</button>
+        </div>
+        <span class="os-badge" data-os-status></span>
+      </div>
+
       <div class="cmd-stack">
-        <div class="cmd-box">
-          <pre><code># Drop-in Linux sshfs syntax (read-only by default; Dokany primary or driverless ProjFS)
+        <div class="os-pane active" data-os-pane="win">
+          <div class="cmd-box">
+            <pre data-en><code># 1. Install PlyFS (Full Desktop with WinFsp 2.2, or use install.ps1 for driverless ProjFS)
+irm https://plyfs.github.io/install-full.ps1 | iex
+
+# 2. Mount remote SFTP directory onto drive X: (read-only by default; Ctrl+C to unmount)
 plyfs sshfs user@host:/var/www X:
-# Opt-in writable SFTP mount (requires Dokany 2 or WinFsp)
+
+# 3. Opt-in writable SFTP (--rw via WinFsp 2.2 / Dokany 2) or force zero-driver ProjFS:
 plyfs sshfs --rw user@host:/var/www X:
-plyfs-sshfs -p 2222 -i ~/.ssh/id_ed25519 prod:/srv/app X:
-# Force zero-driver ProjFS auto-drive (read-only, no Dokany/WinFsp needed)
-plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
-          <button class="copy-btn" type="button" data-copy>Copy</button>
+plyfs sshfs -f projfs user@host:/var/www X:</code></pre>
+            <pre data-zh><code># 1. 一键安装 PlyFS（完整桌面版含 WinFsp 2.2；只需免驱只读可用 install.ps1）
+irm https://plyfs.github.io/install-full.ps1 | iex
+
+# 2. 将远程 SFTP 目录直接挂为 X: 盘（默认安全只读，按 Ctrl+C 干净卸载）
+plyfs sshfs user@host:/var/www X:
+
+# 3. 按需开启可写模式（--rw，经 WinFsp 2.2 / Dokany 2）或强制免驱 ProjFS 自动盘符：
+plyfs sshfs --rw user@host:/var/www X:
+plyfs sshfs -f projfs user@host:/var/www X:</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+        </div>
+        <div class="os-pane" data-os-pane="linux">
+          <div class="cmd-box">
+            <pre data-en><code># plyfs sshfs is built specifically to replace unmaintained sshfs-win on Windows.
+# On Linux, use your distro's native sshfs, and install stable PlyFS for image inspection:
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+plyfs doctor</code></pre>
+            <pre data-zh><code># plyfs sshfs 专为替代 Windows 上停更多年的 sshfs-win 而打造。
+# Linux 可直接使用发行版自带的 sshfs，同时安装稳定版 PlyFS 以探测镜像：
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+plyfs doctor</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+        </div>
+        <div class="os-pane" data-os-pane="mac">
+          <div class="cmd-box">
+            <pre data-en><code># plyfs sshfs targets Windows (modern replacement for sshfs-win).
+# On macOS 13+, install stable PlyFS for zero-FUSE image inspection:
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+plyfs doctor</code></pre>
+            <pre data-zh><code># plyfs sshfs 面向 Windows 平台（替代停更的 sshfs-win）。
+# macOS 13+ 可安装稳定版 PlyFS，使用免 FUSE 镜像工具链：
+curl -fsSL https://plyfs.github.io/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+plyfs doctor</code></pre>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
         </div>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.2.5">
-          <span data-en>Download PlyFS v0.2.5</span>
-          <span data-zh>下载 PlyFS v0.2.5</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
+          <span data-en>Download v0.5.0-r1 for Windows (.exe)</span>
+          <span data-zh>一键下载 Windows v0.5.0-r1 安装包 (.exe)</span>
+        </a>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
+          <span data-en>All v0.5.0-r1 Assets &amp; SHA-256</span>
+          <span data-zh>全部版本与校验和</span>
         </a>
         <a class="btn" href="https://github.com/plyfs/plyfs/discussions/3">
-          <span data-en>Feedback &amp; Writable SFTP Roadmap</span>
+          <span data-en>Feedback &amp; Writable SFTP Discussions</span>
           <span data-zh>反馈与可写 SFTP（--rw）讨论</span>
         </a>
       </div>
@@ -202,7 +299,7 @@ plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
           <thead>
             <tr>
               <th><span data-en>Capability</span><span data-zh>对比维度</span></th>
-              <th><span data-en>PlyFS sftp:// (v0.2.5)</span><span data-zh>PlyFS sftp://（v0.2.5 已发布）</span></th>
+              <th><span data-en>PlyFS sftp:// (v0.5)</span><span data-zh>PlyFS sftp://（v0.5 已发布）</span></th>
               <th><code>sshfs-win</code></th>
               <th><code>WinFsp + rclone mount</code></th>
               <th>Mountain Duck / ExpanDrive</th>
@@ -211,7 +308,7 @@ plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
           <tbody>
             <tr>
               <td><span data-en>Third-party kernel driver</span><span data-zh>第三方内核驱动 / 管理员</span></td>
-              <td class="accent-cell"><span data-en>Dokany 2 primary or driverless ProjFS auto-drive (X:, no admin, no manual subst)</span><span data-zh>Dokany 2 主引擎，或免驱 ProjFS 内置自动盘符（X:，免管理员、免手动 subst）</span></td>
+              <td class="accent-cell"><span data-en>WinFsp 2.2 primary / Dokany 2, or driverless ProjFS auto-drive (X:, no admin, no manual subst)</span><span data-zh>WinFsp 2.2 主引擎 / Dokany 2，或免驱 ProjFS 内置自动盘符（X:，免管理员、免手动 subst）</span></td>
               <td><span data-en>Requires WinFsp + Cygwin layer</span><span data-zh>强制依赖 WinFsp + Cygwin</span></td>
               <td><span data-en>Requires WinFsp admin install</span><span data-zh>需管理员安装 WinFsp 并配 remote</span></td>
               <td><span data-en>Desktop installer / driver</span><span data-zh>桌面客户端 + 商业组件</span></td>
@@ -251,108 +348,52 @@ plyfs mount -d -f projfs sftp://user@host/var/www X:</code></pre>
         <div class="card">
           <h3><span data-en>Engine &amp; Transport Design</span><span data-zh>传输与挂载设计</span></h3>
           <ul>
-            <li><span data-en><strong>Dokany primary + driverless ProjFS auto-drive:</strong> Uses Dokany 2 when installed, or falls back seamlessly to Windows ProjFS with built-in <code>DefineDosDeviceW</code> drive letters (<code>X:</code>) and automatic staging cleanup on exit.</span><span data-zh><strong>Dokany 优先 + 免驱 ProjFS 自动盘符：</strong>优先使用零盘写入 Dokany 2，无驱动时无缝兜底 Windows 内置 ProjFS，自动绑定盘符 <code>X:</code> 并在退出时自动解绑清理。</span></li>
+            <li><span data-en><strong>WinFsp 2.2 / Dokany 2 + driverless ProjFS auto-drive:</strong> Follows unified priority (<code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code>) when drivers are installed, or falls back seamlessly to Windows ProjFS with built-in <code>DefineDosDeviceW</code> drive letters (<code>X:</code>) and automatic staging cleanup on exit.</span><span data-zh><strong>WinFsp 2.2 / Dokany 2 + 免驱 ProjFS 自动盘符：</strong>已装驱动时按统一优先级（<code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code>）自动调度，无驱动时无缝兜底 Windows 内置 ProjFS，自动绑定盘符 <code>X:</code> 并在退出时自动解绑清理。</span></li>
             <li><span data-en><strong>OpenSSH config &amp; auth:</strong> Parses <code>~/.ssh/config</code> and <code>known_hosts</code> (default <code>accept-new</code>), supporting <code>ssh-agent</code>, private keys, and password auth.</span><span data-zh><strong>原生兼容 OpenSSH 配置与认证：</strong>自动解析 <code>~/.ssh/config</code> 与 <code>known_hosts</code>（默认 <code>accept-new</code>），支持 <code>ssh-agent</code>、私钥与密码认证。</span></li>
             <li><span data-en><strong>Connection pool &amp; block cache:</strong> Bounded session pool with automatic reconnect, block-aligned ranged LRU cache, and TTL metadata cache.</span><span data-zh><strong>连接池与块缓存：</strong>有界连接池、断线自动重连、按块对齐范围读 LRU 缓存与 TTL 目录元数据缓存。</span></li>
           </ul>
         </div>
         <div class="card">
-          <h3><span data-en>What's Next (v0.2.5+)</span><span data-zh>后续演进方向（v0.2.5+）</span></h3>
+          <h3><span data-en>What's Next (v0.5+)</span><span data-zh>后续演进方向（v0.5+）</span></h3>
           <p class="muted" style="margin:0;">
-            <span data-en>v0.2.5 adds opt-in writable SFTP (<code>--rw</code> / <code>-o rw</code> via Dokany 2 or WinFsp) while keeping mounts read-only by default. ProxyJump, jump-host tunneling, and GUI bookmark presets are tracked on Discussions based on community feedback.</span>
-            <span data-zh>v0.2.5 已支持显式开启的可写 SFTP（<code>--rw</code> / <code>-o rw</code>，经 Dokany 2 或 WinFsp），同时保持默认只读安全策略；ProxyJump 跳板机与桌面托盘书签将在 GitHub Discussions 按社区优先级推进。</span>
+            <span data-en>PlyFS v0.5 provides opt-in writable SFTP (<code>--rw</code> / <code>-o rw</code> via WinFsp 2.2 or Dokany 2) while keeping mounts read-only by default. ProxyJump, jump-host tunneling, and tray bookmark presets are tracked on Discussions based on community feedback.</span>
+            <span data-zh>PlyFS v0.5 已支持显式开启的可写 SFTP（<code>--rw</code> / <code>-o rw</code>，经 WinFsp 2.2 或 Dokany 2），同时保持默认只读安全策略；ProxyJump 跳板机与托盘书签将在 GitHub Discussions 按社区优先级推进。</span>
           </p>
         </div>
       </div>
       <div class="notice">
-        <span data-en><strong>Status boundary:</strong> Read-only <code>sftp://</code> (default, MIT + Full-GPL) and opt-in writable <code>--rw</code> SFTP (Dokany 2 / WinFsp in Full-GPL or plugin pack) are available today in <strong>v0.2.5</strong>.</span>
-        <span data-zh><strong>成熟度声明：</strong>默认只读 <code>sftp://</code>（MIT 纯净版与 Full-GPL 版均支持）与显式可写 <code>--rw</code>（需 Dokany 2 / WinFsp）已在 <strong>v0.2.5</strong> 正式交付。</span>
+        <span data-en><strong>Status boundary:</strong> Read-only <code>sftp://</code> (default, MIT + Full-GPL) and opt-in writable <code>--rw</code> SFTP (WinFsp 2.2 / Dokany 2 in Full-GPL or plugin pack) are available today in <strong>v0.5.0-r1</strong>.</span>
+        <span data-zh><strong>成熟度声明：</strong>默认只读 <code>sftp://</code>（MIT 纯净版与 Full-GPL 版均支持）与显式可写 <code>--rw</code>（需 WinFsp 2.2 / Dokany 2）已在 <strong>v0.5.0-r1</strong> 正式交付。</span>
+      </div>
+      <div class="star-banner">
+        <p>
+          <span data-en><strong>Finally ditched broken sshfs-win?</strong> A GitHub Star helps others tired of OpenSSH 9.2+ errors find PlyFS.</span>
+          <span data-zh><strong>终于告别停更报错的 sshfs-win？</strong>欢迎去 GitHub 点个 Star，让更多被 OpenSSH 9.2+ 折磨的开发者看到它。</span>
+        </p>
+        <div class="star-actions">
+          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
+          <a class="btn" href="https://github.com/plyfs/plyfs/discussions/3" target="_blank" rel="noopener"><span data-en>SSHFS Feedback</span><span data-zh>SSHFS 反馈</span></a>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap footer-row">
-      <div>PlyFS Contributors | v0.2.5</div>
+      <div>PlyFS Contributors | v0.5.0-r1</div>
       <div class="footer-links">
         <a href="../">Home</a>
         <a href="../gaming/">Gaming</a>
         <a href="../android/">Android</a>
         <a href="../agents/">AI Agents</a>
-        <a href="../windows-fuse/">Windows FUSE</a>
+        <a href="../windows-fuse/">FUSE SDK</a>
         <a href="../archive-mount/">Archive Mount</a>
         <a href="https://github.com/plyfs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <script>
-    (function () {
-      var langBtn = document.getElementById('langBtn');
-      function applyLang(isZh) {
-        document.body.classList.toggle('zh', isZh);
-        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
-        if (langBtn) {
-          langBtn.textContent = isZh ? 'English' : '中文';
-        }
-      }
-      var savedLang = null;
-      try {
-        savedLang = localStorage.getItem('plyfs_lang');
-      } catch (e) {}
-      var initialZh = savedLang
-        ? savedLang === 'zh'
-        : !!(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0);
-      applyLang(initialZh);
-      if (langBtn) {
-        langBtn.addEventListener('click', function () {
-          var nextZh = !document.body.classList.contains('zh');
-          applyLang(nextZh);
-          try {
-            localStorage.setItem('plyfs_lang', nextZh ? 'zh' : 'en');
-          } catch (e) {}
-        });
-      }
-      function fallbackCopy(text, btn) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          if (document.execCommand('copy')) {
-            btn.textContent = 'Copied!';
-            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-          }
-        } catch (e) {}
-        document.body.removeChild(ta);
-      }
-      document.querySelectorAll('[data-copy]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var box = btn.closest('.cmd-box');
-          var el = box ? box.querySelector('pre, code') : null;
-          var text = el ? el.textContent.trim() : '';
-          if (!text) return;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            try {
-              navigator.clipboard.writeText(text).then(function () {
-                btn.textContent = 'Copied!';
-                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-              }, function () {
-                fallbackCopy(text, btn);
-              });
-            } catch (e) {
-              fallbackCopy(text, btn);
-            }
-          } else {
-            fallbackCopy(text, btn);
-          }
-        });
-      });
-    })();
-  </script>
+  <script src="../assets/prism.min.js"></script>
+  <script src="../assets/site.js"></script>
 </body>
 </html>
