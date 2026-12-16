@@ -63,7 +63,9 @@
     extraLines: [],
     typingDone: false,
     visibleStdoutCount: 0,
-    flashTelemetry: false
+    flashTelemetry: false,
+    mobileView: 'terminal',
+    explorerHasUpdate: false
   };
 
   var FUSE_TARGETS = [
@@ -633,6 +635,9 @@
     }
     finishAnimationNow();
     state.flashTelemetry = true;
+    if (state.mobileView === 'terminal') {
+      state.explorerHasUpdate = true;
+    }
     if (key === 'toggle-mount') {
       state.mounted = !state.mounted;
       if (!state.mounted) {
@@ -1017,11 +1022,33 @@
     }
   }
 
+  function syncMobileViewChrome() {
+    var zh = isZh();
+    root.setAttribute('data-mobile-view', state.mobileView);
+    var termBtn = root.querySelector('[data-wb-view="terminal"]');
+    var expBtn = root.querySelector('[data-wb-view="explorer"]');
+    if (termBtn) {
+      termBtn.classList.toggle('active', state.mobileView === 'terminal');
+      termBtn.setAttribute('aria-selected', state.mobileView === 'terminal' ? 'true' : 'false');
+      termBtn.textContent = zh ? '控制台命令' : 'Terminal';
+    }
+    if (expBtn) {
+      expBtn.classList.toggle('active', state.mobileView === 'explorer');
+      expBtn.setAttribute('aria-selected', state.mobileView === 'explorer' ? 'true' : 'false');
+      expBtn.textContent = '';
+      expBtn.appendChild(document.createTextNode(zh ? '虚拟盘视图' : 'Drive View'));
+      if (state.explorerHasUpdate && state.mobileView !== 'explorer') {
+        expBtn.appendChild(el('span', 'wb-view-badge'));
+      }
+    }
+  }
+
   function renderBody() {
     renderConsole(state.typingDone ? undefined : 0);
     renderExplorer();
     renderActions();
     renderTelemetry();
+    syncMobileViewChrome();
   }
 
   function buildChrome() {
@@ -1059,9 +1086,34 @@
     topbar.appendChild(note);
     root.appendChild(topbar);
 
+    var viewSwitch = el('div', 'wb-view-switch');
+    viewSwitch.setAttribute('role', 'tablist');
+    var termViewBtn = el('button', 'wb-view-btn active', zh ? '控制台命令' : 'Terminal');
+    termViewBtn.type = 'button';
+    termViewBtn.setAttribute('role', 'tab');
+    termViewBtn.setAttribute('data-wb-view', 'terminal');
+    termViewBtn.setAttribute('aria-selected', 'true');
+    termViewBtn.addEventListener('click', function () {
+      state.mobileView = 'terminal';
+      syncMobileViewChrome();
+    });
+    var expViewBtn = el('button', 'wb-view-btn', zh ? '虚拟盘视图' : 'Drive View');
+    expViewBtn.type = 'button';
+    expViewBtn.setAttribute('role', 'tab');
+    expViewBtn.setAttribute('data-wb-view', 'explorer');
+    expViewBtn.setAttribute('aria-selected', 'false');
+    expViewBtn.addEventListener('click', function () {
+      state.mobileView = 'explorer';
+      state.explorerHasUpdate = false;
+      syncMobileViewChrome();
+    });
+    viewSwitch.appendChild(termViewBtn);
+    viewSwitch.appendChild(expViewBtn);
+    root.appendChild(viewSwitch);
+
     var body = el('div', 'wb-body');
 
-    var leftPane = el('div', 'wb-pane');
+    var leftPane = el('div', 'wb-pane wb-pane-left');
     var leftHead = el('div', 'wb-pane-head');
     var leftTitle = el('span', 'wb-pane-title');
     leftTitle.appendChild(el('span', 'wb-dot'));
@@ -1105,7 +1157,7 @@
     leftPane.appendChild(actionRow);
     body.appendChild(leftPane);
 
-    var rightPane = el('div', 'wb-pane');
+    var rightPane = el('div', 'wb-pane wb-pane-right');
     var rightHead = el('div', 'wb-pane-head');
     var rightTitleWrap = el('span', 'wb-pane-title');
     var rightDot = el('span', 'wb-dot');
@@ -1167,6 +1219,7 @@
     state.fuseTargetIdx = 0;
     state.fetchedMb = 1.8;
     state.extraLines = [];
+    state.explorerHasUpdate = false;
     state.selectedId = key === 'cowgit'
       ? 'auth'
       : (key === 'qcow2'

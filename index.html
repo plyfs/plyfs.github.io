@@ -74,18 +74,20 @@
   </header>
 
   <main class="wrap">
-    <div class="notice" role="note">
-      <span data-en><strong>v0.5.0-r1 is live:</strong> Self-healing <code>PLYSLAB3</code> ECC SlabUpper (Dual-Slot Superblock + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>), <code>cowgit slab verify/compact/salvage</code>, <code>cowgit env</code> <code>.plyenv</code> snapshots, drop-in <code>libfuse3</code> &amp; macOS Universal. <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">Release notes &rarr;</a></span>
-      <span data-zh><strong>v0.5.0-r1 现已发布：</strong>全新 <code>PLYSLAB3</code> 自愈纠错单文件 CoW 引擎（双槽超级块 + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>）、<code>cowgit slab verify/compact/salvage</code>、<code>cowgit env</code> 依赖镜像与零改码 <code>libfuse3</code> 兼容层全平台就绪。<a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">查看发行说明 &rarr;</a></span>
-    </div>
     <section class="hero-home">
+      <a class="announce-pill" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
+        <span class="announce-badge">v0.5.0-r1</span>
+        <span data-en>PLYSLAB3 self-healing ECC, cowgit env &amp; drop-in libfuse3</span>
+        <span data-zh>PLYSLAB3 自愈纠错、env 依赖镜像与零改码 FUSE3 现已发布</span>
+        <span class="announce-arrow" aria-hidden="true">&rarr;</span>
+      </a>
       <h1>
         <span data-en>Mount Archives, Disk Images &amp; Git Sandboxes Like Folders</span>
         <span data-zh>免解压直挂压缩包、镜像与 AI 代码沙盒</span>
       </h1>
       <p class="lead">
-        <span data-en>Open local or remote ZIPs, VM disks, and Android ROMs directly as a folder or drive letter with zero temp-disk extraction. Build cross-platform virtual filesystems in Python, C99, or C++17, and spin up zero-copy <code>CowGit</code> sandboxes for parallel AI agents.</span>
-        <span data-zh>免解压把本地或远程 ZIP、虚拟机磁盘与 Android 刷机包直接挂成文件夹或盘符，零临时盘占用。同一套纯 MIT 内核还支持用 Python、C99 或 C++17 编写跨平台虚拟磁盘，以及秒级回滚的 <code>CowGit</code> AI 沙盒。</span>
+        <span data-en>Open local or remote ZIPs, VM disks, and Android ROMs directly as a folder or drive letter with zero temp-disk extraction. Build cross-platform virtual filesystems in Python or C99 FUSE3, and spin up self-healing CowGit sandboxes for parallel AI agents.</span>
+        <span data-zh>免解压把本地或远程 ZIP、虚拟机磁盘与 Android 刷机包直接挂成文件夹或盘符，零临时盘占用。同一套纯 MIT 内核还支持 Python / C99 FUSE3 虚拟磁盘开发，以及带自愈纠错的 CowGit AI 沙盒。</span>
       </p>
 
       <div class="cta-row">
@@ -107,25 +109,6 @@
         <a href="windows-fuse/"><span data-en>Python &amp; FUSE3 SDK</span><span data-zh>Python 与 FUSE3 SDK</span></a>
         <span class="meta-sep" aria-hidden="true"></span>
         <a href="#verification"><span data-en>Windows SmartScreen note</span><span data-zh>Windows 首次运行安全提示说明</span></a>
-      </div>
-
-      <div class="spec-strip">
-        <div class="spec-item">
-          <div class="spec-val ok">0 B</div>
-          <div class="spec-label"><span data-en>Lower disk writes during read (WinFsp / Dokany)</span><span data-zh>读盘底层写入（WinFsp / Dokany）</span></div>
-        </div>
-        <div class="spec-item">
-          <div class="spec-val blue">28+</div>
-          <div class="spec-label"><span data-en>From-scratch MIT engines (26k+ LOC)</span><span data-zh>自研纯 MIT 引擎（26,000+ 行 C++17）</span></div>
-        </div>
-        <div class="spec-item">
-          <div class="spec-val">20M</div>
-          <div class="spec-label"><span data-en>Clang libFuzzer runs, 0 crashes</span><span data-zh>次 libFuzzer 模糊测试 0 崩溃</span></div>
-        </div>
-        <div class="spec-item">
-          <div class="spec-val">Windows / Linux / macOS</div>
-          <div class="spec-label"><span data-en>Cross-platform CLI, Python &amp; C/C++ SDK</span><span data-zh>跨平台 CLI、Python 与 C/C++ SDK</span></div>
-        </div>
       </div>
 
       <div id="plyfsWorkbench" class="wb" aria-label="PlyFS interactive mount workbench">
@@ -150,6 +133,25 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="spec-strip">
+        <div class="spec-item">
+          <div class="spec-val ok">0 B</div>
+          <div class="spec-label"><span data-en>Lower disk writes on read</span><span data-zh>读盘底层写入（WinFsp / Dokany）</span></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-val blue">28+</div>
+          <div class="spec-label"><span data-en>From-scratch MIT engines</span><span data-zh>自研纯 MIT 解析引擎</span></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-val">20M</div>
+          <div class="spec-label"><span data-en>libFuzzer runs, 0 crashes</span><span data-zh>libFuzzer 测试 0 崩溃</span></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-val">Win · Linux · Mac</div>
+          <div class="spec-label"><span data-en>CLI, Python &amp; FUSE3 SDK</span><span data-zh>三端 CLI、Python 与 FUSE3 SDK</span></div>
         </div>
       </div>
     </section>
