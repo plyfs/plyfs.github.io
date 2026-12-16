@@ -1,8 +1,9 @@
-/* PlyFS v0.3.5 Shared Design System — Precision Storage Slate ("Layered Strata")
+/* PlyFS v0.5 Shared Design System — Precision Storage Slate ("Layered Strata")
  * Compatible with index.html and existing subpages.
  */
 
 :root {
+  color-scheme: dark;
   --bg: #090d13;
   --surface: #101620;
   --surface-2: #17202e;
@@ -37,6 +38,55 @@ body.page-home {
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
+  scrollbar-color: rgba(146, 161, 181, 0.32) transparent;
+}
+
+.wb-console-out,
+.cmd-box,
+.cmd-box pre,
+.table-wrap,
+.chain-box,
+pre {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(146, 161, 181, 0.30) transparent;
+}
+
+.wb-console-out::-webkit-scrollbar,
+.cmd-box::-webkit-scrollbar,
+.cmd-box pre::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar,
+.chain-box::-webkit-scrollbar,
+pre::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.wb-console-out::-webkit-scrollbar-track,
+.cmd-box::-webkit-scrollbar-track,
+.cmd-box pre::-webkit-scrollbar-track,
+.table-wrap::-webkit-scrollbar-track,
+.chain-box::-webkit-scrollbar-track,
+pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.wb-console-out::-webkit-scrollbar-thumb,
+.cmd-box::-webkit-scrollbar-thumb,
+.cmd-box pre::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb,
+.chain-box::-webkit-scrollbar-thumb,
+pre::-webkit-scrollbar-thumb {
+  background: rgba(146, 161, 181, 0.28);
+  border-radius: 999px;
+}
+
+.wb-console-out::-webkit-scrollbar-thumb:hover,
+.cmd-box::-webkit-scrollbar-thumb:hover,
+.cmd-box pre::-webkit-scrollbar-thumb:hover,
+.table-wrap::-webkit-scrollbar-thumb:hover,
+.chain-box::-webkit-scrollbar-thumb:hover,
+pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(146, 161, 181, 0.48);
 }
 
 body {
@@ -709,10 +759,11 @@ body.zh .hero-home h1 {
   background: #0d131c;
   border-bottom: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.77rem;
+  line-height: 1.45;
   color: #9dc5f8;
-  white-space: nowrap;
-  overflow-x: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .wb-explorer-body {

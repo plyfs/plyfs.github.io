@@ -182,8 +182,8 @@
       prompt: 'PS>',
       cmd: 'plyfs mount -d demo-qcow2-iso.qcow2#part=1 C:\\mnt\\demo',
       copyText: 'plyfs mount -d demo-qcow2-iso.qcow2#part=1 C:\\mnt\\demo',
-      explorerPathEn: 'demo-qcow2-iso.qcow2 (14 KB) > QCOW2 v3 > GPT #1 (plyfs-demo) > ISO 9660',
-      explorerPathZh: 'demo-qcow2-iso.qcow2 (14 KB) > QCOW2 v3 > GPT #1 (plyfs-demo) > ISO 9660',
+      explorerPathEn: 'demo-qcow2-iso.qcow2 (14 KB) > QCOW2 v3 > GPT #1 > ISO 9660',
+      explorerPathZh: 'demo-qcow2-iso.qcow2 (14 KB) > QCOW2 v3 > GPT #1 > ISO 9660',
       unmountCmd: 'Ctrl+C  (or: plyfs unmount C:\\mnt\\demo)',
       remountBtnEn: 'Remount Sample',
       remountBtnZh: '重新挂载示例',
@@ -334,8 +334,8 @@
       prompt: '$',
       cmd: 'cowgit env seal ./node_modules --bind . && cowgit env snapshots',
       copyText: 'cowgit env seal ./node_modules --bind .\ncowgit env snapshots\ncowgit env reset agent-a --mount node_modules',
-      explorerPathEn: '~/.plyfs/store/env/ -> [env.node_modules] CoW submount (0 loose files on NTFS)',
-      explorerPathZh: '~/.plyfs/store/env/ -> [env.node_modules] 复合子挂载（NTFS 零碎文件）',
+      explorerPathEn: '~/.plyfs/store/env/ > [env.node_modules] (0 loose files)',
+      explorerPathZh: '~/.plyfs/store/env/ > [env.node_modules]（NTFS 零碎文件）',
       stdout: [
         {
           cls: 'ln-info',
