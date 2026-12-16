@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-title-en="PlyFS v0.5 — Mount Archives, Disk Images &amp; Self-Healing CoW Git Sandboxes" data-title-zh="PlyFS v0.5 — 免解压直挂压缩包、镜像与自愈 CoW AI 代码沙盒">
+<html lang="en" data-title-en="PlyFS v0.5 — Mount Archives, Disk Images &amp; Self-Healing CoW Git Sandboxes" data-title-zh="PlyFS v0.5 — 免解压，像文件夹一样直接挂载一切">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://plyfs.github.io/">
   <meta property="og:title" content="PlyFS v0.5 — Mount Archives, Disk Images &amp; Self-Healing CoW Git Sandboxes">
-  <meta property="og:description" content="Zero-extract mounting for 28+ formats, remote HTTP ZIP 3-tier sparse cache, Python &amp; C99 FUSE3 SDKs, and self-healing PLYSLAB3 ECC CowGit sandboxes under a pure MIT core.">
+  <meta property="og:description" content="Zero-extract mounting for 28+ formats, remote HTTP ZIP sparse cache, Python &amp; drop-in C99 FUSE3 SDKs, and self-healing PLYSLAB3 ECC CowGit sandboxes under a pure MIT core.">
   <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -29,7 +29,7 @@
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://plyfs.github.io/",
     "downloadUrl": "https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1",
-    "description": "Cross-platform pure-MIT VFS, remote HTTP ZIP mounting, Python & C99 FUSE3 SDK, and self-healing PLYSLAB3 ECC CowGit AI sandboxes."
+    "description": "Cross-platform pure-MIT VFS, remote HTTP ZIP mounting, Python & drop-in C99 FUSE3 SDK, and self-healing PLYSLAB3 ECC CowGit AI sandboxes."
   }
   </script>
   <script>
@@ -58,13 +58,11 @@
         <span class="nav-ver">v0.5.0-r1</span>
       </div>
       <nav class="nav-links" aria-label="Primary">
-        <a href="./" aria-current="page"><span data-en>Home</span><span data-zh>首页</span></a>
-        <a href="gaming/"><span data-en>Gaming</span><span data-zh>游戏</span></a>
-        <a href="archive-mount/"><span data-en>Archives</span><span data-zh>压缩包</span></a>
-        <a href="android/"><span data-en>Android</span><span data-zh>Android</span></a>
-        <a href="sshfs/"><span data-en>SSHFS</span><span data-zh>SSHFS</span></a>
-        <a href="agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
-        <a href="windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
+        <a href="#stories"><span data-en>Use Cases</span><span data-zh>场景</span></a>
+        <a href="agents/"><span data-en>CowGit</span><span data-zh>AI 沙盒</span></a>
+        <a href="windows-fuse/"><span data-en>SDK</span><span data-zh>SDK</span></a>
+        <a href="#quickstart"><span data-en>Install</span><span data-zh>安装</span></a>
+        <a href="#specs"><span data-en>Specs</span><span data-zh>规格</span></a>
         <span class="nav-actions">
           <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
           <button class="lang-btn" id="langBtn" type="button">中文</button>
@@ -77,38 +75,42 @@
     <section class="hero-home">
       <a class="announce-pill" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
         <span class="announce-badge">v0.5.0-r1</span>
-        <span data-en>PLYSLAB3 self-healing ECC, cowgit env &amp; drop-in libfuse3</span>
-        <span data-zh>PLYSLAB3 自愈纠错、env 依赖镜像与零改码 FUSE3 现已发布</span>
-        <span class="announce-arrow" aria-hidden="true">&rarr;</span>
+        <span data-en>PLYSLAB3 self-healing ECC, env snapshots, and drop-in libfuse3</span>
+        <span data-zh>PLYSLAB3 自愈纠错、env 依赖镜像与零改码 FUSE3 已发布</span>
       </a>
       <h1>
-        <span data-en>Mount Archives, Disk Images &amp; Git Sandboxes Like Folders</span>
-        <span data-zh>免解压直挂压缩包、镜像与 AI 代码沙盒</span>
+        <span data-en>Mount archives, disk images, and Git sandboxes as folders.</span>
+        <span data-zh>免解压，像文件夹一样直接挂载一切。</span>
       </h1>
       <p class="lead">
-        <span data-en>Open local or remote ZIPs, VM disks, and Android ROMs directly as a folder or drive letter with zero temp-disk extraction. Build cross-platform virtual filesystems in Python or C99 FUSE3, and spin up self-healing CowGit sandboxes for parallel AI agents.</span>
-        <span data-zh>免解压把本地或远程 ZIP、虚拟机磁盘与 Android 刷机包直接挂成文件夹或盘符，零临时盘占用。同一套纯 MIT 内核还支持 Python / C99 FUSE3 虚拟磁盘开发，以及带自愈纠错的 CowGit AI 沙盒。</span>
+        <span data-en>Open remote ZIPs, VM disks, and Android ROMs without extracting, or run parallel AI coding agents in self-healing copy-on-write sandboxes. Pure MIT core on Windows, Linux, and macOS.</span>
+        <span data-zh>无需解压即可直接挂载压缩包、虚拟机镜像与 Android 刷机包，也能为并行 AI Agent 提供自愈零拷贝 Git 沙盒。纯 MIT 内核，覆盖 Windows、Linux 与 macOS。</span>
       </p>
 
       <div class="cta-row">
         <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
           <span data-en>Download v0.5.0-r1 for Windows (.exe)</span>
-          <span data-zh>一键下载 Windows v0.5.0-r1 安装包 (.exe)</span>
+          <span data-zh>下载 Windows v0.5.0-r1 安装包 (.exe)</span>
         </a>
-        <a class="btn" href="#quickstart">
-          <span data-en>CLI &amp; Python Quickstart</span>
-          <span data-zh>命令行与 Python 上手</span>
+        <a class="btn" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener">
+          <span data-en>View source on GitHub</span>
+          <span data-zh>浏览 GitHub 源码</span>
         </a>
       </div>
 
-      <div class="cta-meta">
-        <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1"><span data-en>All v0.5.0-r1 Assets &amp; SHA-256</span><span data-zh>v0.5.0-r1 全部发行包与 SHA-256</span></a>
-        <span class="meta-sep" aria-hidden="true"></span>
-        <a href="agents/"><span data-en>PLYSLAB3 ECC &amp; CowGit</span><span data-zh>PLYSLAB3 自愈引擎与 CowGit</span></a>
-        <span class="meta-sep" aria-hidden="true"></span>
-        <a href="windows-fuse/"><span data-en>Python &amp; FUSE3 SDK</span><span data-zh>Python 与 FUSE3 SDK</span></a>
-        <span class="meta-sep" aria-hidden="true"></span>
-        <a href="#verification"><span data-en>Windows SmartScreen note</span><span data-zh>Windows 首次运行安全提示说明</span></a>
+      <div class="hero-install" aria-label="One-line install command">
+        <div class="hero-install-tabs" role="tablist">
+          <button class="hi-tab active" type="button" role="tab" aria-selected="true" data-hi-os="win" data-hi-cmd="irm https://plyfs.github.io/install-full.ps1 | iex">Windows</button>
+          <button class="hi-tab" type="button" role="tab" aria-selected="false" data-hi-os="posix" data-hi-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux / macOS</button>
+        </div>
+        <div class="hero-install-cmd">
+          <code id="heroInstallCmd">irm https://plyfs.github.io/install-full.ps1 | iex</code>
+          <button class="copy-btn" id="heroCopyBtn" type="button">Copy</button>
+        </div>
+        <a class="hero-install-more" href="#quickstart">
+          <span data-en>All packages &amp; SHA-256</span>
+          <span data-zh>更多包管理器与校验</span>
+        </a>
       </div>
 
       <div id="plyfsWorkbench" class="wb" aria-label="PlyFS interactive mount workbench">
@@ -139,129 +141,182 @@
       <div class="spec-strip">
         <div class="spec-item">
           <div class="spec-val ok">0 B</div>
-          <div class="spec-label"><span data-en>Lower disk writes on read</span><span data-zh>读盘底层写入（WinFsp / Dokany）</span></div>
+          <div class="spec-label"><span data-en>Lower disk writes on read</span><span data-zh>读盘底层写入</span></div>
         </div>
         <div class="spec-item">
           <div class="spec-val blue">28+</div>
-          <div class="spec-label"><span data-en>From-scratch MIT engines</span><span data-zh>自研纯 MIT 解析引擎</span></div>
+          <div class="spec-label"><span data-en>From-scratch MIT engines</span><span data-zh>纯 MIT 原生引擎</span></div>
         </div>
         <div class="spec-item">
           <div class="spec-val">20M</div>
-          <div class="spec-label"><span data-en>libFuzzer runs, 0 crashes</span><span data-zh>libFuzzer 测试 0 崩溃</span></div>
+          <div class="spec-label"><span data-en>libFuzzer runs, 0 crashes</span><span data-zh>次 Fuzz 0 崩溃</span></div>
         </div>
         <div class="spec-item">
           <div class="spec-val">Win · Linux · Mac</div>
-          <div class="spec-label"><span data-en>CLI, Python &amp; FUSE3 SDK</span><span data-zh>三端 CLI、Python 与 FUSE3 SDK</span></div>
+          <div class="spec-label"><span data-en>Native CLI &amp; SDK</span><span data-zh>三端原生工具与 SDK</span></div>
         </div>
       </div>
     </section>
 
-    <section id="scenarios" class="band">
-      <h2>
-        <span data-en>Pick Your Workflow</span>
-        <span data-zh>按场景直达</span>
-      </h2>
-      <p class="section-sub">
-        <span data-en>One pure-MIT core across desktop mounts, Python/C/C++ development, and AI agent sandboxes — with tested recipes and honest platform boundaries.</span>
-        <span data-zh>同一套纯 MIT 内核覆盖桌面直挂、Python/C/C++ 自定义开发与 AI 沙盒，每一页都有可验证的实操命令与清晰边界。</span>
-      </p>
-
-      <div class="grid-3">
-        <a class="card scenario-card" href="gaming/">
-          <span class="tag-plat ok">Windows / Linux</span>
-          <h3><span data-en>Gaming &amp; Modpack Zero-Extract Mount</span><span data-zh>游戏与 Mod 整合包免解压直挂</span></h3>
-          <p class="muted">
-            <span data-en>Mount local <code>.zip</code>, <code>.iso</code>, or <code>.dwarfs</code> titles, or stream remote HTTP(S) ZIPs via 3-tier sparse caching + <code>--cow</code> saves with 0 B lower writes.</span>
-            <span data-zh>本地 <code>.zip</code> / <code>.iso</code> / <code>.dwarfs</code> 与远程 HTTP(S) 游戏压缩包按需稀疏缓存直挂，配合 <code>--cow</code> 独立存档与读盘零写入。</span>
+    <section id="stories" class="story-band">
+      <div class="story-grid">
+        <div class="story-copy">
+          <h2>
+            <span data-en>Open 28+ archive and disk formats without unpacking a single gigabyte.</span>
+            <span data-zh>免解压直挂 28+ 压缩包与磁盘镜像。</span>
+          </h2>
+          <p class="story-lead">
+            <span data-en>Stream remote HTTP ZIPs with sparse caching, step directly into nested QCOW2 or Android super.img partitions, or mount SFTP servers as native drives. Reads stay zero-write; edits go to an isolated copy-on-write layer.</span>
+            <span data-zh>按需稀疏拉取远程 HTTP ZIP，一键穿透 QCOW2 虚拟机镜像或 Android super.img 分区，或把远程 SFTP 挂成本地盘符。读盘不落盘，写入走独立 CoW 层，不破坏原包。</span>
           </p>
-          <pre><code>plyfs mount https://.../game.zip M: --cow ./save</code></pre>
-          <span class="card-cta"><span data-en>Setup &amp; benchmarks</span><span data-zh>查看教程与实测</span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></span>
-        </a>
-
-        <a class="card scenario-card" href="archive-mount/">
-          <span class="tag-plat">Windows / Linux / macOS</span>
-          <h3><span data-en>Zero-Extract Archives &amp; Disk Images</span><span data-zh>压缩包与虚拟机磁盘级联直挂</span></h3>
-          <p class="muted">
-            <span data-en>Cascade HTTP Range, Seekable Zstd, QCOW2, VHDX, DMG, and GPT across 28+ pure-MIT filesystems on demand with zero temp-disk bloat.</span>
-            <span data-zh>按需级联穿透 HTTP Range、Seekable Zstd、QCOW2、VHDX、DMG、GPT 与 28+ 纯 MIT 文件系统，零临时盘占用。</span>
-          </p>
-          <pre><code>plyfs mount -d demo.qcow2#part=1 C:\mnt\demo</code></pre>
-          <span class="card-cta"><span data-en>Cascade guide &amp; sample</span><span data-zh>查看级联穿透指南</span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></span>
-        </a>
-
-        <a class="card scenario-card" href="windows-fuse/">
-          <span class="tag-plat">Python / C99 / C++17</span>
-          <h3><span data-en>Cross-Platform FUSE3 &amp; Python SDK</span><span data-zh>跨平台 FUSE3 与 Python / C / C++ SDK</span></h3>
-          <p class="muted">
-            <span data-en>Build virtual disks with the Python SDK (<code>SimpleFS</code> / <code>fusepy</code>) or compile zero-<code>#ifdef</code> C99 <code>fuse_operations</code> on Windows, Linux &amp; macOS.</span>
-            <span data-zh>用 Python SDK 编写自定义虚拟磁盘（<code>SimpleFS</code> / <code>fusepy</code>），或编写零 <code>#ifdef _WIN32</code> 的标准 C99 <code>fuse_operations</code>，一套代码三端原生编译。</span>
-          </p>
-          <pre><code>with plyfs.mount(HelloFS(), "M:"):</code></pre>
-          <span class="card-cta"><span data-en>Python, C99 &amp; C11 ABI docs</span><span data-zh>查看 Python 与 FUSE SDK</span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></span>
-        </a>
-
-        <a class="card scenario-card" href="agents/">
-          <span class="tag-plat ok">PLYSLAB3 ECC | Win / Linux / macOS</span>
-          <h3><span data-en>CowGit &amp; Self-Healing AI Agent Sandboxes</span><span data-zh>CowGit 自愈 CoW AI Agent 沙盒</span></h3>
-          <p class="muted">
-            <span data-en>Share <code>node_modules</code>, <code>target</code>, and <code>.venv</code> zero-copy on a self-healing <code>PLYSLAB3</code> ECC slab (<code>RS(255,223)</code> + RAID-6 <code>P+Q</code>), with <code>snapshot</code>/<code>reset</code>, <code>doctor</code>/<code>salvage</code> &amp; 13-tool MCP.</span>
-            <span data-zh>基于 <code>PLYSLAB3</code> 自愈单文件引擎（<code>RS(255,223)</code> + RAID-6 <code>P+Q</code>）零拷贝共享依赖，支持毫秒级 <code>snapshot</code>/<code>reset</code>、<code>doctor</code>/<code>salvage</code> 运维抢救与 13 工具 MCP。</span>
-          </p>
-          <pre><code>cowgit sandbox create --name agent-a</code></pre>
-          <span class="card-cta"><span data-en>Sandboxes, ECC &amp; MCP setup</span><span data-zh>沙盒、自愈引擎与 MCP 接入</span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></span>
-        </a>
-
-        <a class="card scenario-card" href="android/">
-          <span class="tag-plat">Pure MIT | Driverless</span>
-          <h3><span data-en>Android ROM &amp; super.img Mount</span><span data-zh>Android 刷机包与 super.img 免解包直挂</span></h3>
-          <p class="muted">
-            <span data-en>Skip <code>simg2img</code>, <code>lpunpack</code>, and <code>sudo</code>: inspect and mount Android Sparse, dynamic partitions, EROFS, Ext4 &amp; F2FS directly in user space.</span>
-            <span data-zh>告别 <code>simg2img</code> / <code>lpunpack</code> 与 <code>sudo</code>，纯 MIT 核心直接在用户态穿透 Sparse、动态分区及 EROFS / Ext4 / F2FS。</span>
-          </p>
-          <pre><code>plyfs inspect super.img</code></pre>
-          <span class="card-cta"><span data-en>Workflow &amp; comparison</span><span data-zh>查看方案对比</span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></span>
-        </a>
-
-        <a class="card scenario-card" href="sshfs/">
-          <span class="tag-plat">Windows SFTP</span>
-          <h3><span data-en>Modern SFTP / SSHFS for Windows</span><span data-zh>Windows 现代 SSHFS (sftp://)</span></h3>
-          <p class="muted">
-            <span data-en>Modern replacement for stalled <code>sshfs-win</code>: OpenSSH 9.2+ ready, read-only default + opt-in <code>--rw</code> (WinFsp 2.2 / Dokany 2), or driverless ProjFS auto-drive <code>X:</code>.</span>
-            <span data-zh>替代停更多年的 <code>sshfs-win</code>：兼容现代 OpenSSH 9.2+，默认只读并支持 <code>--rw</code> 可写与免驱 ProjFS 自动盘符 <code>X:</code>。</span>
-          </p>
-          <pre><code>plyfs sshfs user@host:/app X:</code></pre>
-          <span class="card-cta"><span data-en>Usage &amp; comparison</span><span data-zh>查看用法与对比</span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></span>
-        </a>
-      </div>
-    </section>
-
-    <section id="quickstart" class="band">
-      <h2>
-        <span data-en>Try PlyFS with a sample image</span>
-        <span data-zh>用示例镜像体验 PlyFS</span>
-      </h2>
-      <p class="section-sub">
-        <span data-en>Try the 14 KB sample (<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>: <code>QCOW2 v3 → GPT → ISO 9660</code>) or jump straight into the v0.5 Python SDK and CowGit sandboxes.</span>
-        <span data-zh>用 14 KB 复合样本（<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>：<code>QCOW2 v3 → GPT → ISO 9660</code>）体验免解压读取，或直接上手 v0.5 Python SDK 与 CowGit 沙盒。</span>
-      </p>
-
-      <div class="card card-gap">
-        <div class="os-bar">
-          <div class="os-tabs" role="tablist" data-os-tabs>
-            <button class="os-tab active" type="button" role="tab" aria-selected="true" data-os-target="win">Windows (PowerShell)</button>
-            <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-target="linux">Linux (FUSE3)</button>
-            <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-target="mac">macOS 13+ (Universal)</button>
-            <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-target="py">Python SDK</button>
+          <div class="story-links">
+            <a href="gaming/"><span data-en>Gaming &amp; Modpacks</span><span data-zh>游戏与 Mod 整合包</span></a>
+            <a href="archive-mount/"><span data-en>Archives &amp; VM Disks</span><span data-zh>压缩包与虚拟机磁盘</span></a>
+            <a href="android/"><span data-en>Android ROMs</span><span data-zh>Android 刷机包</span></a>
+            <a href="sshfs/"><span data-en>Windows SSHFS</span><span data-zh>Windows SSHFS</span></a>
           </div>
-          <span class="os-badge" data-os-status></span>
         </div>
+        <div class="story-visual">
+          <div class="format-cloud" aria-label="Supported formats">
+            <span class="fmt-pill is-accent">HTTP(S) ZIP</span>
+            <span class="fmt-pill">QCOW2</span>
+            <span class="fmt-pill">VHDX</span>
+            <span class="fmt-pill">DMG</span>
+            <span class="fmt-pill">Seekable Zstd</span>
+            <span class="fmt-pill">APFS</span>
+            <span class="fmt-pill">Ext2 / 3 / 4</span>
+            <span class="fmt-pill">EROFS</span>
+            <span class="fmt-pill">F2FS</span>
+            <span class="fmt-pill">Btrfs / XFS</span>
+            <span class="fmt-pill">SquashFS</span>
+            <span class="fmt-pill">ISO / UDF</span>
+            <span class="fmt-pill">WIM / ASAR</span>
+            <span class="fmt-pill">Android super.img</span>
+            <span class="fmt-pill">SFTP (--rw)</span>
+            <span class="fmt-pill is-gpl">DwarFS (GPL)</span>
+          </div>
+          <div class="story-snippet">
+            <pre><code class="language-bash"># 14 KB compound sample: QCOW2 -&gt; GPT #1 -&gt; ISO 9660
+plyfs inspect --allow-remote https://plyfs.github.io/assets/demo-qcow2-iso.qcow2
+plyfs mount demo.qcow2#part=1 M: --cow ./delta</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <div class="os-pane active" data-os-pane="win">
-          <div class="loop-box">
-            <pre data-en><code># 1. Install PlyFS Full Desktop (WinFsp 2.2 + GPL plugins + Settings UI + Explorer menu)
+    <section class="story-band">
+      <div class="story-grid is-reverse">
+        <div class="story-copy">
+          <h2>
+            <span data-en>Parallel AI agent sandboxes that share gigabytes and heal themselves.</span>
+            <span data-zh>面向并行 AI Agent 的自愈零拷贝 Git 沙盒。</span>
+          </h2>
+          <p class="story-lead">
+            <span data-en>Stop duplicating node_modules, target, and .venv for every agent worktree. CowGit mounts shared dependencies zero-copy, seals loose files into deduplicated .plyenv snapshots, and protects workspace edits inside a self-healing PLYSLAB3 slab.</span>
+            <span data-zh>不再为每个并行工作区重复安装几 GB 的依赖目录。CowGit 零拷贝共享依赖、用 .plyenv 消灭碎文件，并把改动存进可静默自愈的 PLYSLAB3 单文件上层，跑飞一秒回滚。</span>
+          </p>
+          <ul class="story-list">
+            <li><span data-en>Dual-Slot Superblock, RS(255,223) footer ECC, and RAID-6 P+Q silent page healing</span><span data-zh>双槽超级块 + RS(255,223) + RAID-6 P+Q 静默修复 1–2 个损坏数据页</span></li>
+            <li><span data-en>Built-in maintenance: cowgit slab verify/compact and driver-free offline salvage</span><span data-zh>内置 slab verify / compact 运维与免驱离线 salvage 数据抢救</span></li>
+            <li><span data-en>14-tool MCP server ready for Claude Code, Cursor, Codex, and Windsurf</span><span data-zh>内置 14 工具 MCP Server，一键接入 Claude Code / Cursor / Codex</span></li>
+          </ul>
+          <div class="story-links">
+            <a class="is-primary-link" href="agents/"><span data-en>Explore CowGit &amp; MCP</span><span data-zh>查看 CowGit 与 MCP 教程</span></a>
+            <a href="https://github.com/plyfs/plyfs/blob/main/docs/wave2/SLAB_ECC_AND_FUZZ_REPORT.md" target="_blank" rel="noopener"><span data-en>PLYSLAB3 ECC Report</span><span data-zh>PLYSLAB3 自愈压测报告</span></a>
+          </div>
+        </div>
+        <div class="story-visual">
+          <div class="story-snippet">
+            <pre><code class="language-bash"># Deduplicate 48k node_modules files into one shared snapshot
+cowgit env seal ./node_modules --bind .
+
+# Spin up an isolated sandbox with instant rollback &amp; ECC check
+cowgit sandbox create --name agent-a
+cowgit sandbox snapshot agent-a --label clean
+cowgit slab verify agent-a
+cowgit mcp install --all</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-band">
+      <div class="story-grid">
+        <div class="story-copy">
+          <h2>
+            <span data-en>Write a virtual filesystem once. Run it on Windows, Linux, and macOS.</span>
+            <span data-zh>写一次虚拟文件系统，三端原生挂载。</span>
+          </h2>
+          <p class="story-lead">
+            <span data-en>Compile unmodified C99 Linux FUSE3 or FUSE2 code with zero Windows macros, or build a custom drive in six lines of Python. One pure-MIT ABI dispatches cleanly to WinFsp, ProjFS, Linux FUSE3, and kext-less macOS loopback NFSv3.</span>
+            <span data-zh>标准 C99 Linux FUSE3 / FUSE2 源码零改动直接跨平台编译，或者用 6 行 Python 写出自定义磁盘。统一纯 MIT ABI 底层自动对接 WinFsp、ProjFS、Linux FUSE3 与 macOS 免驱 NFSv3。</span>
+          </p>
+          <ul class="story-list">
+            <li><span data-en>Drop-in &lt;fuse3/fuse.h&gt; and &lt;fuse.h&gt; (high-level + low-level) via pkg-config fuse3</span><span data-zh>Drop-in 兼容 &lt;fuse3/fuse.h&gt; 与 &lt;fuse.h&gt;（HL + LL），支持 pkg-config fuse3</span></li>
+            <li><span data-en>Zero-compiler Python ctypes SDK (plyfs.open, SimpleFS, and fusepy compat)</span><span data-zh>免编译 Python SDK（plyfs.open、SimpleFS 与 fusepy 兼容层）</span></li>
+            <li><span data-en>Strict license separation: MIT open core with optional GPL plugins isolated</span><span data-zh>严格协议隔离：纯 MIT 核心，可选 GPL 驱动与插件物理分仓</span></li>
+          </ul>
+          <div class="story-links">
+            <a class="is-primary-link" href="windows-fuse/"><span data-en>Open FUSE3 &amp; Python SDK Docs</span><span data-zh>查看 FUSE3 与 Python SDK 文档</span></a>
+            <a href="https://github.com/plyfs/plyfs/tree/main/examples/fuse3-dropin" target="_blank" rel="noopener"><span data-en>Drop-in C99 Examples</span><span data-zh>Drop-in C99 示例源码</span></a>
+          </div>
+        </div>
+        <div class="story-visual">
+          <div class="story-snippet">
+            <pre><code class="language-python">import plyfs
+
+class HelloFS(plyfs.SimpleFS):
+    def readdir(self, path): return ["hello.txt"]
+    def read(self, path, size, off):
+        return b"Hello from 6 lines of Python!\n"[off:off + size]
+
+with plyfs.mount(HelloFS(), "M:"):
+    input("Mounted! Press Enter to unmount...")</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs" class="band specs-band">
+      <h2>
+        <span data-en>Install options, format matrix &amp; platform details</span>
+        <span data-zh>安装方式、支持格式与技术细节</span>
+      </h2>
+      <p class="section-sub">
+        <span data-en>Everything technical stays one click away — expand any section below for package managers, platform readiness, license boundaries, and release verification.</span>
+        <span data-zh>所有包管理器命令、28+ 格式验证表、三端成熟度与安全校验说明均收在下方，按需点开查看。</span>
+      </p>
+
+      <div class="spec-drawers">
+        <details id="quickstart" class="spec-drawer">
+          <summary>
+            <span class="drawer-title">
+              <span data-en>Quickstart recipes &amp; all package managers (.exe, .deb, .rpm, .apk, Scoop, Homebrew)</span>
+              <span data-zh>全平台快速上手与包管理器（PowerShell / Linux / macOS / Python / .deb / .rpm / .apk）</span>
+            </span>
+            <span class="drawer-meta">v0.5.0-r1</span>
+          </summary>
+          <div class="drawer-body">
+            <p class="muted" style="margin:0 0 12px; font-size:0.9rem;">
+              <span data-en>Try the 14 KB compound sample (<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>: QCOW2 v3 &rarr; GPT &rarr; ISO 9660) or pick your package manager below.</span>
+              <span data-zh>可直接下载 14 KB 复合示例镜像（<a href="assets/demo-qcow2-iso.qcow2"><code>demo-qcow2-iso.qcow2</code></a>：QCOW2 v3 &rarr; GPT &rarr; ISO 9660）测试，或在下方选择包管理器。</span>
+            </p>
+            <div class="os-bar">
+              <div class="os-tabs" role="tablist" data-os-tabs>
+                <button class="os-tab active" type="button" role="tab" aria-selected="true" data-os-target="win">Windows (PowerShell)</button>
+                <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-target="linux">Linux (FUSE3)</button>
+                <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-target="mac">macOS 13+ (Universal)</button>
+                <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-target="py">Python SDK</button>
+              </div>
+              <span class="os-badge" data-os-status></span>
+            </div>
+
+            <div class="os-pane active" data-os-pane="win">
+              <div class="loop-box">
+                <pre data-en><code># 1. Install PlyFS Full Desktop (WinFsp 2.2 + GPL plugins + Settings UI + Explorer menu)
 irm https://plyfs.github.io/install-full.ps1 | iex
 
-# 2. Check environment &amp; probe the live 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample over HTTP Range
+# 2. Check environment &amp; probe the 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample over HTTP Range
 plyfs doctor
 plyfs inspect --allow-remote https://plyfs.github.io/assets/demo-qcow2-iso.qcow2
 
@@ -270,29 +325,29 @@ irm https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
 plyfs mount -d demo.qcow2#part=1 C:\mnt\plyfs-demo
 Get-Content C:\mnt\plyfs-demo\HELLO.TXT
 plyfs unmount C:\mnt\plyfs-demo</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS 完整桌面版（WinFsp 2.2 + GPL 插件 + 原生设置界面 + 右键菜单）
+                <pre data-zh><code># 1. 一键安装 PlyFS 完整桌面版（WinFsp 2.2 + GPL 插件 + 原生设置界面 + 右键菜单）
 irm https://plyfs.github.io/install-full.ps1 | iex
 
-# 2. 环境自检，并通过 HTTP Range 远程探测 14 KB 示例镜像（QCOW2 -&gt; GPT -&gt; ISO9660）
+# 2. 环境自检，并通过 HTTP Range 远程探测 14 KB 示例镜像
 plyfs doctor
 plyfs inspect --allow-remote https://plyfs.github.io/assets/demo-qcow2-iso.qcow2
 
-# 3. 下载 14 KB 示例、免驱/用户态直挂并读取 /HELLO.TXT，最后干净卸载
+# 3. 下载 14 KB 示例、直挂并读取 /HELLO.TXT，最后干净卸载
 irm https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
 plyfs mount -d demo.qcow2#part=1 C:\mnt\plyfs-demo
 Get-Content C:\mnt\plyfs-demo\HELLO.TXT
 plyfs unmount C:\mnt\plyfs-demo</code></pre>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
-          </div>
-        </div>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+            </div>
 
-        <div class="os-pane" data-os-pane="linux">
-          <div class="loop-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.0-r1 (auto-selects glibc or static musl build, SHA-256 verified)
+            <div class="os-pane" data-os-pane="linux">
+              <div class="loop-box">
+                <pre data-en><code># 1. Install PlyFS v0.5.0-r1 (auto-selects glibc or static musl build, SHA-256 verified)
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
-# 2. Download 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample, inspect &amp; mount without sudo
+# 2. Download 14 KB sample, inspect &amp; mount without sudo
 curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
@@ -301,11 +356,11 @@ plyfs unmount /tmp/plyfs-demo
 
 # 3. Run an isolated FUSE3 PLYSLAB3 ECC sandbox inside any git repo
 cowgit run -- npm test</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.0-r1（自动选择 glibc 或全静态 musl 构建并校验 SHA-256）
+                <pre data-zh><code># 1. 一键安装 PlyFS v0.5.0-r1（自动选择 glibc 或全静态 musl 构建并校验 SHA-256）
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
-# 2. 下载 14 KB 复合示例镜像（QCOW2 -&gt; GPT -&gt; ISO9660），免 sudo 探测并挂载
+# 2. 下载 14 KB 示例镜像，免 sudo 探测并挂载
 curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
@@ -314,26 +369,26 @@ plyfs unmount /tmp/plyfs-demo
 
 # 3. 在任意 Git 仓库内启动 FUSE3 + PLYSLAB3 自愈 CoW 沙盒
 cowgit run -- npm test</code></pre>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
-          </div>
-        </div>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+            </div>
 
-        <div class="os-pane" data-os-pane="mac">
-          <div class="loop-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.0-r1 Universal (arm64 + x86_64, zero Homebrew runtime deps)
+            <div class="os-pane" data-os-pane="mac">
+              <div class="loop-box">
+                <pre data-en><code># 1. Install PlyFS v0.5.0-r1 Universal (arm64 + x86_64, zero Homebrew runtime deps)
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 # Or via Homebrew: brew install plyfs/tap/plyfs
 
-# 2. Zero-FUSE inspect, list &amp; read our 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample
+# 2. Zero-FUSE inspect, list &amp; read the 14 KB sample
 curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 
-# 3. Instant native APFS clonefile(2) CowGit sandbox &amp; 13-tool MCP server
+# 3. Instant native APFS clonefile(2) CowGit sandbox &amp; 14-tool MCP server
 cowgit run -- pytest</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.0-r1 Universal（arm64 + x86_64，零 Homebrew 运行时依赖）
+                <pre data-zh><code># 1. 一键安装 PlyFS v0.5.0-r1 Universal（arm64 + x86_64，零 Homebrew 运行时依赖）
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 # 或通过 Homebrew 安装：brew install plyfs/tap/plyfs
@@ -344,29 +399,27 @@ plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 
-# 3. 启动原生 APFS clonefile(2) CowGit 沙盒与 13 工具 MCP Server
+# 3. 启动原生 APFS clonefile(2) CowGit 沙盒与 14 工具 MCP Server
 cowgit run -- pytest</code></pre>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
-          </div>
-        </div>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+            </div>
 
-        <div class="os-pane" data-os-pane="py">
-          <p class="muted"><span data-en>Install from the repository via <code>pip install ./bindings/python</code> alongside your PlyFS v0.5 SDK library (PyPI wheels coming with v0.5.0 GA).</span><span data-zh>配合 PlyFS v0.5 SDK 动态库，可通过 <code>pip install ./bindings/python</code> 安装使用（PyPI 预编译 wheel 将随 v0.5.0 正式版发布）。</span></p>
-          <div class="loop-box">
-            <pre data-en><code># PlyFS v0.5 Python SDK (Windows / Linux / macOS)
-import plyfs
+            <div class="os-pane" data-os-pane="py">
+              <p class="muted" style="margin:0 0 8px; font-size:0.86rem;"><span data-en>Install from the repository via <code>pip install ./bindings/python</code> alongside the PlyFS v0.5 SDK library (PyPI wheels coming with v0.5.0 GA).</span><span data-zh>配合 PlyFS v0.5 SDK 动态库，可通过 <code>pip install ./bindings/python</code> 安装使用（PyPI 预编译 wheel 将随 v0.5.0 正式版发布）。</span></p>
+              <div class="loop-box">
+                <pre data-en><code>import plyfs
 
-# 1. Read any of 28+ formats directly without drivers (works on Windows, Linux &amp; macOS)
+# 1. Read any of 28+ formats directly without drivers (Windows / Linux / macOS)
 with plyfs.open("demo.qcow2#part=1") as fs:
     print(fs.listdir("/"))
     print(fs.read_bytes("/HELLO.TXT").decode())
 
-# 2. Mount remote or local ZIP with sparse cache &amp; isolated CoW delta (Win / Linux)
+# 2. Mount remote or local ZIP with sparse cache &amp; isolated CoW delta
 zip_url = input("HTTP(S) ZIP URL: ")
 with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
     input("Mounted at M:! Press Enter to unmount cleanly...")</code></pre>
-            <pre data-zh><code># PlyFS v0.5 Python SDK（Windows / Linux / macOS）
-import plyfs
+                <pre data-zh><code>import plyfs
 
 # 1. 免驱直读 28+ 镜像与归档格式（Windows / Linux / macOS 全支持）
 with plyfs.open("demo.qcow2#part=1") as fs:
@@ -377,153 +430,163 @@ with plyfs.open("demo.qcow2#part=1") as fs:
 zip_url = input("HTTP(S) ZIP URL: ")
 with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
     input("已挂载至 M:! 按回车干净卸载...")</code></pre>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
-          </div>
-        </div>
-      </div>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+            </div>
 
-      <div class="card">
-        <p class="muted" style="margin:0 0 10px; font-size:0.88rem;">
-          <span data-en><strong>Package managers &amp; offline installs:</strong></span>
-          <span data-zh><strong>更多包管理器与离线安装方式：</strong></span>
-        </p>
-        <div class="tabs" id="installTabs" role="tablist">
-          <button class="tab active" type="button" role="tab" aria-selected="true" data-os-hint="win" data-cmd="irm https://plyfs.github.io/install-full.ps1 | iex">Windows Full (Recommended)</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="irm https://plyfs.github.io/install.ps1 | iex">Windows CLI (Pure MIT, No UAC)</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket &amp;&amp; scoop install plyfs">Windows (Scoop)</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="linux" data-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux &amp; macOS</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="mac" data-cmd="brew install plyfs/tap/plyfs">macOS / Linux (Homebrew)</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apt install ./plyfs_0.5.0-r1_amd64.deb">Ubuntu / Debian (.deb)</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo dnf install ./plyfs-0.5.0-r1-1.x86_64.rpm">RHEL / Fedora (.rpm)</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apk add --allow-untrusted ./plyfs-0.5.0-r1-x86_64.apk">Alpine (.apk)</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build">From Source</button>
-        </div>
-        <div class="cmd-box is-inline">
-          <code id="installCmd">irm https://plyfs.github.io/install-full.ps1 | iex</code>
-          <button class="copy-btn" id="copyBtn" type="button">Copy</button>
-        </div>
-        <p class="muted" style="margin: 12px 0 0; font-size: 0.88rem;">
-          <span data-en>All scripts verify SHA-256 checksums before unpacking. Choose <strong>Windows Full</strong> for UAC setup (WinFsp 2.2 + GPL plugins + Settings UI + Explorer "Mount Next to File" menu; optional Dokany 2 via <code>-WithDokany</code>), or <strong>Windows CLI (Pure MIT)</strong> for zero-UAC user-space install. Offline installers and <code>.zip</code> archives are available on <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">GitHub Releases (v0.5.0-r1)</a>.</span>
-          <span data-zh>所有一键脚本在解包前均强制校验 SHA-256。<strong>Windows Full</strong> 会自动配置 WinFsp 2.2 主引擎、GPL 插件、原生设置界面与资源管理器「在旁边挂载」右键菜单（可选 <code>-WithDokany</code> 加装 Dokany 2）；无需管理员权限时可选 <strong>Windows CLI (Pure MIT)</strong>。若需离线安装，请直接访问 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">GitHub Releases (v0.5.0-r1)</a> 下载安装包或便携压缩包。</span>
-        </p>
+            <div style="margin-top:16px;">
+              <div class="tabs" id="installTabs" role="tablist">
+                <button class="tab active" type="button" role="tab" aria-selected="true" data-os-hint="win" data-cmd="irm https://plyfs.github.io/install-full.ps1 | iex">Windows Full</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="irm https://plyfs.github.io/install.ps1 | iex">Windows CLI (Pure MIT)</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket &amp;&amp; scoop install plyfs">Scoop</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="linux" data-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux / macOS</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="mac" data-cmd="brew install plyfs/tap/plyfs">Homebrew</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apt install ./plyfs_0.5.0-r1_amd64.deb">.deb</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo dnf install ./plyfs-0.5.0-r1-1.x86_64.rpm">.rpm</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apk add --allow-untrusted ./plyfs-0.5.0-r1-x86_64.apk">.apk</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build">From Source</button>
+              </div>
+              <div class="cmd-box is-inline">
+                <code id="installCmd">irm https://plyfs.github.io/install-full.ps1 | iex</code>
+                <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details id="formats" class="spec-drawer">
+          <summary>
+            <span class="drawer-title">
+              <span data-en>Supported formats &amp; verification baseline (28+ targets)</span>
+              <span data-zh>28+ 支持格式清单与 Fuzz / ECC 验证基线</span>
+            </span>
+            <span class="drawer-meta">20M Fuzz · 0 Crash</span>
+          </summary>
+          <div class="drawer-body table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><span data-en>Category</span><span data-zh>类别</span></th>
+                  <th><span data-en>Supported Targets</span><span data-zh>支持格式</span></th>
+                  <th><span data-en>Verification</span><span data-zh>验证基线</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span data-en>Containers &amp; Transport</span><span data-zh>容器、分区与网络</span></td>
+                  <td>HTTP/HTTPS Range (sparse / none / full cache), Seekable Zstd, QCOW2, VHD, VHDX, UDIF DMG, GPT / MBR, Android Sparse &amp; super.img, LUKS2 / BitLocker / VeraCrypt (beta)</td>
+                  <td><span data-en>1M Clang 19 libFuzzer + ASan/UBSan per parser</span><span data-zh>每解析器 100 万次 Clang libFuzzer + Range 指纹校验</span></td>
+                </tr>
+                <tr>
+                  <td><span data-en>Filesystems (MIT)</span><span data-zh>文件系统 (纯 MIT)</span></td>
+                  <td>Cross-platform ZipFs (lazy Deflate checkpoints), APFS, Ext2/3/4-ro, EROFS, F2FS, Btrfs, XFS, exFAT, FAT32/16, ISO 9660/Joliet, UDF, WIM, ASAR, SquashFS, Git Pack</td>
+                  <td><span data-en>20M total fuzz runs, 0 crashes, RejectEscape symlink guard</span><span data-zh>累计 2,000 万次 Fuzz 0 崩溃 + RejectEscape 越狱拦截</span></td>
+                </tr>
+                <tr>
+                  <td><span data-en>Self-Healing CoW (MIT)</span><span data-zh>自愈单文件 CoW (纯 MIT)</span></td>
+                  <td>PLYSLAB3 SlabUpper: Dual-Slot 128B Superblock, RS(255,223) footer ECC, RAID-6 P+Q stripes, L2 external blobs (&gt;8 MiB), SLB2 WAL resync, online compaction</td>
+                  <td><span data-en>69k-check fuzz under ASan/UBSan/LSan &amp; TSan + 10k-file soak</span><span data-zh>69,160 项 ASan/UBSan/LSan/TSan 模糊测试 + 万文件在线压缩压测</span></td>
+                </tr>
+                <tr>
+                  <td><span data-en>Optional GPL Plugins</span><span data-zh>可选 GPL 插件</span></td>
+                  <td>WinFsp 2.2, Dokany 2, DwarFS (static dwarfs.dll), NTFS r/w (ntfs-3g), Ext4 r/w (fuse2fs)</td>
+                  <td><span data-en>Physically isolated plugin repo &amp; manifest verification</span><span data-zh>独立插件分仓、清单校验与受信任驱动验证</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details id="readiness" class="spec-drawer">
+          <summary>
+            <span class="drawer-title">
+              <span data-en>Platform readiness &amp; MIT / GPL license boundaries</span>
+              <span data-zh>三端成熟度矩阵与 MIT / GPL 许可证隔离说明</span>
+            </span>
+            <span class="drawer-meta">MIT Core</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="grid-2 card-gap">
+              <div class="card">
+                <span class="pill mit">100% MIT</span>
+                <h3 style="margin-top:0;">plyfs Open Core</h3>
+                <p class="muted" style="margin:0; font-size:0.9rem;">
+                  <span data-en>26,000+ LOC from-scratch C++17 parsers (<a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>), ZipFs + HTTP sparse cache, PLYSLAB3 ECC engine, C11 ABI, Python SDK, drop-in FUSE3/FUSE2, Windows ProjFS, Linux FUSE3, and macOS APFS CowGit. Zero copyleft contamination for commercial apps.</span>
+                  <span data-zh>26,000+ 行从零自研 C++17 解析引擎（<a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>）、ZipFs、PLYSLAB3 自愈引擎、C11 ABI、Python 与 Drop-in FUSE3 SDK、Windows ProjFS、Linux FUSE3 与 macOS APFS CowGit，商业集成零传染风险。</span>
+                </p>
+              </div>
+              <div class="card">
+                <span class="pill gpl">GPLv3 / LGPLv3 Isolated</span>
+                <h3 style="margin-top:0;">Optional Full-GPL Plugins</h3>
+                <p class="muted" style="margin:0; font-size:0.9rem;">
+                  <span data-en>WinFsp 2.2, Dokany 2, static MSVC dwarfs.dll, ntfs-3g, and fuse2fs live physically separated in <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a> and are bundled only inside explicit -full-gpl releases.</span>
+                  <span data-zh>WinFsp 2.2、Dokany 2、静态 MSVC dwarfs.dll、ntfs-3g 与 fuse2fs 物理隔离在独立仓 <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a>，仅在明确标注 -full-gpl 的发行包中组装。</span>
+                </p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span data-en>Platform</span><span data-zh>平台</span></th>
+                    <th><span data-en>Scope (v0.5.0-r1)</span><span data-zh>包含能力（v0.5.0-r1）</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Windows x64</strong></td>
+                    <td><span data-en>Setup wizard, Native Settings UI, Explorer right-click mount, WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS priority, PLYSLAB3 CowGit + 14-tool MCP, Python &amp; C99/C11 SDK.</span><span data-zh>安装向导、原生设置界面、资源管理器右键直挂、WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS 自动调度、PLYSLAB3 CowGit + 14 工具 MCP、Python 与 C99/C11 SDK。</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Linux (x64 / arm64)</strong></td>
+                    <td><span data-en>Relocatable glibc &gt;= 2.28 and zero-.so static musl bundles (.tar.gz/.deb/.rpm/.apk), unprivileged FUSE3 mount, PLYSLAB3 CowGit, ZipFs, and FUSE3 SDK.</span><span data-zh>glibc &gt;= 2.28 与 0 .so 静态 musl 发行包（.tar.gz/.deb/.rpm/.apk）、免 sudo FUSE3 挂载、PLYSLAB3 CowGit、ZipFs 与 FUSE3 SDK。</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>macOS 13+ (Universal)</strong></td>
+                    <td><span data-en>Self-contained arm64 + x86_64 binary (zero Homebrew runtime deps), native APFS clonefile CowGit + 14-tool MCP, zero-FUSE CLI, loopback NFSv3 SDK, and libplyfs.dylib.</span><span data-zh>独立 arm64 + x86_64 通用包（零 Homebrew 运行时依赖）、原生 APFS clonefile CowGit + 14 工具 MCP、免 FUSE CLI、loopback NFSv3 SDK 与 libplyfs.dylib。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details id="verification" class="spec-drawer">
+          <summary>
+            <span class="drawer-title">
+              <span data-en>Release verification, Windows SmartScreen &amp; privacy</span>
+              <span data-zh>发行校验、Windows 首次运行提示与隐私边界</span>
+            </span>
+            <span class="drawer-meta">SHA-256 · Zero Telemetry</span>
+          </summary>
+          <div class="drawer-body">
+            <p class="muted" style="margin:0; font-size:0.92rem;">
+              <span data-en>All official releases build publicly on GitHub Actions from tagged commits and ship with SHA-256 sidecars and GitHub Build Provenance attestations. Windows binaries are currently unsigned, so SmartScreen may show an "Unknown publisher" prompt on first run — verify the SHA-256 checksum or build from source. PlyFS makes zero background network calls unless you explicitly request remote inspection/mounting or opt-in plugin downloads. See <a href="https://github.com/plyfs/plyfs/blob/main/SECURITY.md#code-signing--release-verification-policy">Security &amp; Release Verification Policy</a>.</span>
+              <span data-zh>所有官方发行包均在 GitHub Actions 从已打标提交公开构建，附带 .sha256 校验文件与 Build Provenance 证明。当前 Windows 二进制尚未购买商业代码签名证书，首次运行可能弹出 SmartScreen「未知发布者」提示——运行前可核对 SHA-256 或自行源码构建。除用户显式发起的远程挂载/探测或插件下载外，程序不做任何后台联网上报。详见 <a href="https://github.com/plyfs/plyfs/blob/main/SECURITY.md#code-signing--release-verification-policy">安全与发行校验策略</a>。</span>
+            </p>
+          </div>
+        </details>
       </div>
     </section>
 
-    <section id="architecture" class="band">
+    <section class="closing-band">
       <h2>
-        <span data-en>Open-Core License Boundaries &amp; Engine Matrix (v0.5)</span>
-        <span data-zh>开源许可证边界、核心引擎与 v0.5 三端成熟度</span>
+        <span data-en>Mount more. Extract less.</span>
+        <span data-zh>少解压，多直挂。</span>
       </h2>
-
-      <div class="grid-2 card-gap">
-        <div class="card">
-          <span class="pill mit">MIT / Permissive</span>
-          <h3 style="margin-top:0;"><code>plyfs</code> Open Core (100% MIT)</h3>
-          <p class="muted" style="margin-bottom:0;">
-            <span data-en>26,000+ LOC of from-scratch MIT C++17 parsers (<a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>), cross-platform <code>ZipFs</code> with 3-tier HTTP sparse cache, self-healing <code>PLYSLAB3</code> ECC single-file CoW engine (<code>RS(255,223)</code> + RAID-6 <code>P+Q</code>), unified UTF-8 C11 ABI, Python bindings, C99 <code>fuse_compat.h</code>, Windows ProjFS, Linux FUSE3, and macOS APFS <code>clonefile</code> <code>CowGit</code> + 13-tool MCP. Zero copyleft contamination for commercial apps.</span>
-            <span data-zh>26,000+ 行从零自研纯 MIT C++17 解析引擎（<a href="https://github.com/plyfs/plyfs-backends">plyfs-backends</a>）、跨平台 <code>ZipFs</code> 与三档 HTTP 稀疏缓存、<code>PLYSLAB3</code> 自愈单文件 CoW 引擎（<code>RS(255,223)</code> + RAID-6 <code>P+Q</code>）、统一 UTF-8 C11 ABI、Python 绑定、C99 <code>fuse_compat.h</code>、Windows ProjFS、Linux FUSE3 以及 macOS APFS <code>clonefile</code> <code>CowGit</code> 与 13 工具 MCP，商业集成零传染风险。</span>
-          </p>
-        </div>
-
-        <div class="card">
-          <span class="pill gpl">GPLv3 / LGPLv3 Isolated</span>
-          <h3 style="margin-top:0;"><code>plyfs</code> Full Edition Optional Plugins</h3>
-          <p class="muted" style="margin-bottom:0;">
-            <span data-en>Optional copyleft drivers and plugins — <code>WinFsp 2.2</code>, <code>Dokany 2</code>, self-contained static MSVC <code>dwarfs.dll</code>, <code>ntfs-3g</code>, and <code>fuse2fs</code> — live physically separated in <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a> and are bundled only inside explicit <code>-full-gpl</code> releases.</span>
-            <span data-zh><code>WinFsp 2.2</code>、<code>Dokany 2</code>、内置静态 MSVC <code>dwarfs.dll</code>、<code>ntfs-3g</code> 与 <code>fuse2fs</code> 等强开源协议组件物理隔离在独立仓 <a href="https://github.com/plyfs/plyfs-plugins-gpl">plyfs-plugins-gpl</a>，仅在明确标注 <code>-full-gpl</code> 的发行包中组装，主仓干净无污染。</span>
-          </p>
-        </div>
-      </div>
-
-      <div class="card card-gap table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th><span data-en>Category</span><span data-zh>类别</span></th>
-              <th><span data-en>28+ Supported Targets (Chained Zero-Extract)</span><span data-zh>28+ 支持格式（免解压级联解析）</span></th>
-              <th><span data-en>Verification</span><span data-zh>验证基线</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span data-en>Containers &amp; Transport</span><span data-zh>容器、分区与网络</span></td>
-              <td>HTTP/HTTPS Range (<code>sparse</code> / <code>none</code> / <code>full</code> cache), Seekable Zstd (<code>.zst</code>), QCOW2, VHD, VHDX, UDIF DMG, GPT / MBR, Android Sparse &amp; <code>super</code>, LUKS2 / BitLocker / VeraCrypt (beta/exp)</td>
-              <td><span data-en>1M Clang 19 libFuzzer + ASan/UBSan per container parser + Range header/byte fingerprint validation</span><span data-zh>每个容器解析器 100 万次 Clang libFuzzer + Range 指纹防错位校验</span></td>
-            </tr>
-            <tr>
-              <td><span data-en>Filesystems (MIT)</span><span data-zh>文件系统 (纯 MIT)</span></td>
-              <td>Cross-platform ZIP (<code>ZipFs</code> + on-demand Deflate seek checkpoints), Apple APFS, Linux Ext2/3/4-ro, EROFS, F2FS, Btrfs, XFS, exFAT, FAT32/16, ISO 9660/Joliet, UDF, Windows WIM, Electron ASAR, SquashFS, Git Pack</td>
-              <td><span data-en>20M total fuzz runs | 0 crashes / 0 UB | RejectEscape symlinks</span><span data-zh>累计 2,000 万次 Fuzz | 0 崩溃 / 0 UB | RejectEscape 越狱拦截</span></td>
-            </tr>
-            <tr>
-              <td><span data-en>Self-Healing CoW Engine (MIT)</span><span data-zh>自愈单文件 CoW 引擎 (纯 MIT)</span></td>
-              <td><code>PLYSLAB3</code> SlabUpper: Dual-Slot 128B Superblock, <code>RS(255,223)</code> footer ECC, RAID-6 <code>P+Q</code> stripes (1–2 page silent self-heal), L2 external blobs (&gt;8 MiB), <code>SLB2</code> WAL resync, online compaction</td>
-              <td><span data-en>69k-check fuzz suite under ASan/UBSan/LSan &amp; TSan + 10k-file 82% dead-space soak (0 errors)</span><span data-zh>69,160 项 ASan/UBSan/LSan/TSan 模糊测试 + 万文件 82% 脏空间在线压缩压测 0 错误</span></td>
-            </tr>
-            <tr>
-              <td><span data-en>Optional GPL Plugins</span><span data-zh>可选 GPL 插件</span></td>
-              <td>WinFsp 2.2, Dokany 2, DwarFS (<code>.dwarfs</code> + static <code>dwarfs.dll</code>), NTFS r/w (<code>ntfs-3g</code>), Ext4 r/w (<code>fuse2fs</code>)</td>
-              <td><span data-en>Physically isolated DLL plugins &amp; trusted driver verification</span><span data-zh>独立插件目录、清单校验与受信任驱动验证</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="card card-gap table-wrap">
-        <h3 style="margin-top:0;">
-          <span data-en>Platform Readiness (v0.5.0-r1)</span>
-          <span data-zh>v0.5.0-r1 三端成熟度说明</span>
-        </h3>
-        <table>
-          <thead>
-            <tr>
-              <th><span data-en>Platform</span><span data-zh>平台</span></th>
-              <th><span data-en>Status</span><span data-zh>定位</span></th>
-              <th><span data-en>What Is Included</span><span data-zh>包含内容与边界</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Windows x64</strong></td>
-              <td><span class="pill mit"><span data-en>Full Desktop + PLYSLAB3 + SDK</span><span data-zh>完整桌面版 + PLYSLAB3 + 全套 SDK</span></span></td>
-              <td><span data-en>Installer (<code>plyfs-setup-0.5.0-r1-x64.exe</code>), Native Win32 Settings UI (<code>plyfs settings</code>), Explorer "Mount Next to File" menu, unified <code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code> priority, cross-platform <code>ZipFs</code> + HTTP sparse cache, <code>cowgit</code> (<code>PLYSLAB3</code> ECC + <code>doctor</code>/<code>compact</code>/<code>salvage</code> + 13-tool MCP), plus Python &amp; C11/C99/C++17 SDKs.</span><span data-zh>安装向导（<code>plyfs-setup-0.5.0-r1-x64.exe</code>）、原生设置界面（<code>plyfs settings</code>）、资源管理器「在旁边挂载」右键菜单、<code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code> 统一调度、<code>ZipFs</code> 与 HTTP 稀疏缓存、<code>cowgit</code>（<code>PLYSLAB3</code> 自愈纠错 + <code>doctor</code>/<code>compact</code>/<code>salvage</code> + 13 工具 MCP），以及 Python 与 C11/C99/C++17 SDK。</span></td>
-            </tr>
-            <tr>
-              <td><strong>Linux (x86_64 / arm64)</strong></td>
-              <td><span class="pill mit"><span data-en>FUSE3, PLYSLAB3 &amp; Full SDK</span><span data-zh>FUSE3、PLYSLAB3 与全套 SDK</span></span></td>
-              <td><span data-en>Relocatable <code>glibc &gt;= 2.28</code> and static <code>musl</code> packages (<code>.tar.gz</code>/<code>.deb</code>/<code>.rpm</code>/<code>.apk</code>) with non-root FUSE3 mount, <code>PLYSLAB3</code> ECC <code>SlabUpper</code> for <code>cowgit</code> (<code>doctor</code>/<code>compact</code>/<code>salvage</code> + 13-tool MCP), cross-platform <code>ZipFs</code> + HTTP sparse cache, and universal <code>PosixFsOps → FUSE3</code> C++/Python bridge.</span><span data-zh>提供 <code>glibc &gt;= 2.28</code> 与 0 <code>.so</code> 静态 <code>musl</code> 发行包（<code>.tar.gz</code>/<code>.deb</code>/<code>.rpm</code>/<code>.apk</code>），含免 sudo FUSE3 挂载、<code>cowgit</code> <code>PLYSLAB3</code> 自愈上层（<code>doctor</code>/<code>compact</code>/<code>salvage</code> + 13 工具 MCP）、跨平台 <code>ZipFs</code> 与 HTTP 稀疏缓存、以及通用 <code>PosixFsOps → FUSE3</code> 桥接。</span></td>
-            </tr>
-            <tr>
-              <td><strong>macOS 13.0+ (Universal)</strong></td>
-              <td><span class="pill mit"><span data-en>APFS CowGit, Zero-FUSE CLI &amp; SDK</span><span data-zh>APFS CowGit、免 FUSE CLI 与 SDK</span></span></td>
-              <td><span data-en>Self-contained Universal binary (<code>arm64</code> + <code>x86_64</code>, zero Homebrew runtime deps) shipping native APFS <code>clonefile(2)</code> <code>cowgit</code> + <code>doctor</code>/<code>salvage</code> + 13-tool MCP, zero-FUSE CLI (<code>inspect</code> / <code>ls</code> / <code>cat</code>), <code>plyfs.open()</code> Python reader, and <code>libplyfs.dylib</code> C/C++ SDK (no third-party macFUSE kext required).</span><span data-zh>独立 Universal 通用二进制（<code>arm64</code> + <code>x86_64</code>，零 Homebrew 运行时依赖），内置基于原生 APFS <code>clonefile(2)</code> 的 <code>cowgit</code> 沙盒、<code>doctor</code>/<code>salvage</code> 与 13 工具 MCP、免 FUSE 命令行（<code>inspect</code> / <code>ls</code> / <code>cat</code>）、<code>plyfs.open()</code> Python 直读及 <code>libplyfs.dylib</code> SDK（无需第三方 macFUSE 内核扩展）。</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div id="verification" class="card">
-        <h3 style="margin-top:0;">
-          <span data-en>Release Verification, SmartScreen &amp; Privacy</span>
-          <span data-zh>发行校验、Windows 安全提示与隐私边界</span>
-        </h3>
-        <p class="muted" style="margin-bottom:0;">
-          <span data-en>All official releases build publicly on GitHub Actions from tagged commits and ship with verified <code>.sha256</code> sidecars. <em>Windows binaries are currently unsigned, so SmartScreen may show an "Unknown publisher" notice on first run — verify the SHA-256 checksum or build from source.</em><br>
-          <strong>Privacy:</strong> PlyFS makes zero background network calls unless you explicitly ask for remote inspection/mounting (<code>--allow-remote</code>, HTTP sources, or opt-in plugin downloads). See <a href="https://github.com/plyfs/plyfs/blob/main/SECURITY.md#code-signing--release-verification-policy">Security &amp; Release Verification Policy</a>.</span>
-          <span data-zh>所有官方发行压缩包与安装器均在 GitHub Actions 从已打标提交公开构建，并附带 <code>.sha256</code> 校验文件。<em>当前 Windows 二进制尚未购买商业代码签名证书，首次运行可能出现 SmartScreen「未知发布者」提示——点击「更多信息 → 仍要运行」前可核对 SHA-256 或自行源码构建。</em><br>
-          <strong>隐私边界：</strong>除用户显式发起的远程读取（如 HTTP(S) 源、<code>--allow-remote</code> 或勾选下载插件）外，程序不会联网发送任何数据。详见 <a href="https://github.com/plyfs/plyfs/blob/main/SECURITY.md#code-signing--release-verification-policy">安全与发行校验策略</a>。</span>
-        </p>
-      </div>
-
-      <div class="star-banner">
-        <p>
-          <span data-en><strong>Find PlyFS useful?</strong> Core parsers, Python/C FUSE SDKs, and CowGit stay pure MIT. A GitHub Star helps more engineers and players find the project.</span>
-          <span data-zh><strong>如果 PlyFS 帮到了你：</strong>核心解析引擎、Python/C FUSE SDK 与 CowGit 均坚持纯 MIT 开源，欢迎去 GitHub 点个 Star 支持项目持续迭代。</span>
-        </p>
-        <div class="star-actions">
-          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
-          <a class="btn" href="https://github.com/plyfs/plyfs/discussions" target="_blank" rel="noopener"><span data-en>Discussions</span><span data-zh>讨论区与反馈</span></a>
-        </div>
+      <p class="muted">
+        <span data-en>Free, pure-MIT core, verified across Windows, Linux, and macOS.</span>
+        <span data-zh>纯 MIT 核心，开源免费，跨 Windows、Linux 与 macOS。</span>
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1">
+          <span data-en>Download v0.5.0-r1 for Windows (.exe)</span>
+          <span data-zh>下载 Windows v0.5.0-r1 安装包 (.exe)</span>
+        </a>
+        <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener">
+          <span data-en>&#9733; Star on GitHub</span>
+          <span data-zh>&#9733; 去 GitHub 点个 Star</span>
+        </a>
       </div>
     </section>
   </main>
@@ -531,16 +594,17 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
   <footer>
     <div class="wrap footer-row">
       <div>
-        <span data-en>PlyFS Contributors | Pure MIT Core + Isolated GPL Plugins</span>
-        <span data-zh>PlyFS Contributors | 纯 MIT 核心 + 物理隔离 GPL 插件</span>
+        <span data-en>PlyFS Contributors · Pure MIT Core + Isolated GPL Plugins</span>
+        <span data-zh>PlyFS Contributors · 纯 MIT 核心 + 物理隔离 GPL 插件</span>
       </div>
       <div class="footer-links">
         <a href="gaming/"><span data-en>Gaming</span><span data-zh>游戏</span></a>
         <a href="archive-mount/"><span data-en>Archives</span><span data-zh>压缩包</span></a>
         <a href="android/">Android</a>
         <a href="sshfs/">SSHFS</a>
-        <a href="agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
+        <a href="agents/"><span data-en>CowGit</span><span data-zh>AI 沙盒</span></a>
         <a href="windows-fuse/">FUSE SDK</a>
+        <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.0-r1"><span data-en>Releases</span><span data-zh>发行包</span></a>
         <a href="https://github.com/plyfs/plyfs/discussions"><span data-en>Discussions</span><span data-zh>讨论区</span></a>
         <a href="https://github.com/plyfs/plyfs">GitHub</a>
       </div>

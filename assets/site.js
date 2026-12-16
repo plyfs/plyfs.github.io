@@ -286,7 +286,7 @@
 
   function updateCopyLabels() {
     var isZh = isZhActive();
-    document.querySelectorAll('[data-copy], #copyBtn').forEach(function (btn) {
+    document.querySelectorAll('[data-copy], #copyBtn, #heroCopyBtn').forEach(function (btn) {
       if (btn.getAttribute('data-copying') === '1') return;
       btn.textContent = isZh ? '复制' : 'Copy';
     });
@@ -388,6 +388,49 @@
   if (copyInstallBtn && installCmdEl) {
     bindCopy(copyInstallBtn, function () { return installCmdEl.textContent; });
   }
+
+  // Homepage Hero quick-install switcher + copy
+  var heroCmdEl = document.getElementById('heroInstallCmd');
+  var heroCopyBtn = document.getElementById('heroCopyBtn');
+  if (heroCmdEl) {
+    var hiTabs = document.querySelectorAll('.hi-tab[data-hi-cmd]');
+    function selectHeroTab(btn) {
+      if (!btn) return;
+      hiTabs.forEach(function (t) {
+        var active = t === btn;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      heroCmdEl.textContent = btn.getAttribute('data-hi-cmd') || '';
+    }
+    hiTabs.forEach(function (btn) {
+      btn.addEventListener('click', function () { selectHeroTab(btn); });
+    });
+    if (detectedOs === 'linux' || detectedOs === 'mac') {
+      selectHeroTab(document.querySelector('.hi-tab[data-hi-os="posix"]'));
+    }
+    if (heroCopyBtn) {
+      bindCopy(heroCopyBtn, function () { return heroCmdEl.textContent; });
+    }
+  }
+
+  // Auto-open <details> drawer when navigating to its #hash anchor
+  function openDrawerForHash(hash) {
+    if (!hash || hash.length < 2) return;
+    var target = document.getElementById(hash.slice(1));
+    if (target && target.tagName === 'DETAILS') {
+      target.open = true;
+    }
+  }
+  openDrawerForHash(window.location.hash);
+  window.addEventListener('hashchange', function () {
+    openDrawerForHash(window.location.hash);
+  });
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      openDrawerForHash(link.getAttribute('href'));
+    });
+  });
 
   // Infer Prism language classes automatically for all code blocks without explicit language-*
   document.querySelectorAll('pre > code').forEach(function (codeEl) {
