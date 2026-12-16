@@ -62,7 +62,8 @@
     fuseTargetIdx: 0,
     extraLines: [],
     typingDone: false,
-    visibleStdoutCount: 0
+    visibleStdoutCount: 0,
+    flashTelemetry: false
   };
 
   var FUSE_TARGETS = [
@@ -548,39 +549,72 @@
     var sc = SCENARIOS[state.scenario];
     switch (key) {
       case 'read-pak':
-        return { label: zh ? '模拟读取资源块' : 'Simulate Asset Read', cls: 'wb-chip' };
+        return {
+          label: zh ? '▶ 模拟读取资源块' : '▶ Simulate Asset Read',
+          cls: state.mounted ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'read-hello':
-        return { label: zh ? '读取 HELLO.TXT' : 'Read HELLO.TXT', cls: 'wb-chip' };
+        return {
+          label: zh ? '▶ 读取 HELLO.TXT' : '▶ Read HELLO.TXT',
+          cls: (state.mounted && state.selectedId !== 'hello') ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'read-readme':
-        return { label: zh ? '查看 README.TXT' : 'Read README.TXT', cls: 'wb-chip' };
+        return {
+          label: zh ? '▶ 查看 README.TXT' : '▶ Read README.TXT',
+          cls: (state.mounted && state.selectedId === 'hello') ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'read-py-hello':
-        return { label: zh ? '读取 hello.txt' : 'Read hello.txt', cls: 'wb-chip' };
+        return {
+          label: zh ? '▶ 读取 hello.txt' : '▶ Read hello.txt',
+          cls: (state.mounted && state.selectedId !== 'py-hello') ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'read-py-json':
-        return { label: zh ? '查看 runtime.json' : 'Read runtime.json', cls: 'wb-chip' };
+        return {
+          label: zh ? '▶ 查看 runtime.json' : '▶ Read runtime.json',
+          cls: (state.mounted && state.selectedId === 'py-hello') ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'bitrot-heal':
-        return { label: zh ? '模拟坏页自愈 (ECC)' : 'Simulate Bit-Rot Heal', cls: 'wb-chip' };
+        return {
+          label: zh ? '⚡ 模拟坏页自愈 (ECC)' : '⚡ Simulate Bit-Rot Heal',
+          cls: !state.cowDirty ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'break-agent':
-        return { label: zh ? '模拟 Agent 改坏' : 'Simulate Bad Edit', cls: 'wb-chip is-danger' };
+        return {
+          label: zh ? '⚠ 模拟 Agent 改坏' : '⚠ Simulate Bad Edit',
+          cls: 'wb-chip is-danger'
+        };
       case 'reset-agent':
-        return { label: zh ? '一键回滚 (reset)' : 'Instant Reset', cls: 'wb-chip' };
+        return {
+          label: zh ? '↺ 一键回滚 (reset)' : '↺ Instant Reset',
+          cls: state.cowDirty ? 'wb-chip is-next' : 'wb-chip'
+        };
       case 'env-reseal':
-        return { label: zh ? '增量重封 (去重 0 B)' : 'Re-Seal (0 B Dedup)', cls: 'wb-chip' };
+        return {
+          label: zh ? '▶ 增量重封 (去重 0 B)' : '▶ Re-Seal (0 B Dedup)',
+          cls: !state.envDirty ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'env-reset':
-        return { label: zh ? '重置依赖层 (env reset)' : 'Reset Env CoW', cls: 'wb-chip' };
+        return {
+          label: zh ? '↺ 重置依赖层 (env reset)' : '↺ Reset Env CoW',
+          cls: state.envDirty ? 'wb-chip is-next' : 'wb-chip'
+        };
       case 'fuse-target':
-        return { label: zh ? '切换目标系统 (Win/Linux/macOS)' : 'Switch OS Target', cls: 'wb-chip' };
+        return {
+          label: zh ? '⇄ 切换目标系统 (Win/Linux/macOS)' : '⇄ Switch OS Target',
+          cls: state.mounted ? 'wb-chip is-primary' : 'wb-chip'
+        };
       case 'read-f3-hello':
         return { label: zh ? '读取 hello.txt' : 'Read hello.txt', cls: 'wb-chip' };
       case 'toggle-mount':
         return {
           label: state.mounted
             ? (zh ? sc.unmountBtnZh : sc.unmountBtnEn)
-            : (zh ? sc.remountBtnZh : sc.remountBtnEn),
-          cls: state.mounted ? 'wb-chip is-danger' : 'wb-chip'
+            : ('▶ ' + (zh ? sc.remountBtnZh : sc.remountBtnEn)),
+          cls: state.mounted ? 'wb-chip is-danger' : 'wb-chip is-next'
         };
       case 'replay':
       default:
-        return { label: zh ? '重播' : 'Replay', cls: 'wb-chip' };
+        return { label: zh ? '↺ 重播' : '↺ Replay', cls: 'wb-chip is-ghost' };
     }
   }
 
@@ -598,6 +632,7 @@
       return;
     }
     finishAnimationNow();
+    state.flashTelemetry = true;
     if (key === 'toggle-mount') {
       state.mounted = !state.mounted;
       if (!state.mounted) {
@@ -870,7 +905,13 @@
     if (engineBadge) {
       engineBadge.textContent = (state.scenario === 'fuse3') ? FUSE_TARGETS[state.fuseTargetIdx].engine : sc.engine;
     }
-    if (pathBar) pathBar.textContent = zh ? sc.explorerPathZh : sc.explorerPathEn;
+    if (pathBar) {
+      pathBar.textContent = '';
+      pathBar.appendChild(el('span', '', zh ? sc.explorerPathZh : sc.explorerPathEn));
+      if (state.mounted) {
+        pathBar.appendChild(el('span', 'wb-path-hint', zh ? '点击下方文件可按需读取' : 'Click a file to inspect'));
+      }
+    }
     if (!explorerBody) return;
 
     explorerBody.textContent = '';
@@ -879,7 +920,7 @@
       var empty = el('div', 'wb-unmounted');
       empty.appendChild(el('div', 'wb-unmounted-title', zh ? sc.unmountedTitleZh : sc.unmountedTitleEn));
       empty.appendChild(el('div', 'wb-unmounted-sub', zh ? sc.unmountedSubZh : sc.unmountedSubEn));
-      var remount = el('button', 'wb-chip', zh ? sc.remountBtnZh : sc.remountBtnEn);
+      var remount = el('button', 'wb-chip is-next', '▶ ' + (zh ? sc.remountBtnZh : sc.remountBtnEn));
       remount.type = 'button';
       remount.addEventListener('click', function () {
         runAction('toggle-mount');
@@ -914,8 +955,10 @@
           state.selectedId = item.id;
           if (!wasSelected && item.fetchBump) {
             state.fetchedMb = Number((state.fetchedMb + item.fetchBump).toFixed(1));
+            state.flashTelemetry = true;
           }
           renderExplorer();
+          renderActions();
           renderTelemetry();
         });
         listEl.appendChild(row);
@@ -942,6 +985,8 @@
     var bar = root.querySelector('[data-wb-actions]');
     if (!bar) return;
     bar.textContent = '';
+    var zh = isZh();
+    bar.appendChild(el('span', 'wb-actions-hint', zh ? '试一试' : 'Try it'));
     var sc = SCENARIOS[state.scenario];
     for (var i = 0; i < sc.actions.length; i++) {
       (function (key) {
@@ -959,12 +1004,15 @@
   function renderTelemetry() {
     var strip = root.querySelector('[data-wb-telemetry]');
     if (!strip) return;
+    var doFlash = state.flashTelemetry;
+    state.flashTelemetry = false;
     strip.textContent = '';
     var rows = getTelemetry();
     for (var i = 0; i < rows.length; i++) {
       var item = el('div', 'wb-tel-item');
       item.appendChild(el('span', 'wb-tel-k', rows[i].k));
-      item.appendChild(el('span', 'wb-tel-v' + (rows[i].ok ? ' ok' : ''), rows[i].v));
+      var cls = 'wb-tel-v' + (rows[i].ok ? ' ok' : '') + (doFlash ? ' is-flash' : '');
+      item.appendChild(el('span', cls, rows[i].v));
       strip.appendChild(item);
     }
   }
