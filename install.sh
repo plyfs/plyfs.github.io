@@ -75,7 +75,7 @@ case "$INSTALL_DIR" in
 esac
 
 if [ "$UNINSTALL" -eq 1 ]; then
-    for name in plyfs plyfs-inspect plyfs-fuse-ro plyfs-fuse-overlay plyfs-daemon plyfs-ctl cowgit git-cow; do
+    for name in plyfs plyfs-inspect plyfs-fuse-ro plyfs-fuse-overlay plyfs-daemon plyfs-ctl cowgit git-cow plyfs-rescue; do
         link_path="$BIN_DIR/$name"
         if [ -L "$link_path" ]; then
             target=$(readlink "$link_path" 2>/dev/null || true)
@@ -289,7 +289,7 @@ rm -rf "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR" "$BIN_DIR"
 cp -a "$SRC_ROOT"/. "$INSTALL_DIR"/
 
-for name in plyfs plyfs-inspect plyfs-fuse-ro plyfs-fuse-overlay plyfs-daemon plyfs-ctl cowgit git-cow; do
+for name in plyfs plyfs-inspect plyfs-fuse-ro plyfs-fuse-overlay plyfs-daemon plyfs-ctl cowgit git-cow plyfs-rescue; do
     if [ -x "$INSTALL_DIR/bin/$name" ]; then
         ln -sf "$INSTALL_DIR/bin/$name" "$BIN_DIR/$name"
     fi
