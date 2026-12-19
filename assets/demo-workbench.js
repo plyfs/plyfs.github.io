@@ -1121,7 +1121,7 @@
     leftLabel.setAttribute('data-wb-left-title', '1');
     leftTitle.appendChild(leftLabel);
     leftHead.appendChild(leftTitle);
-    var verTag = el('span', 'wb-engine-pill', 'plyfs v0.5.0-r1');
+    var verTag = el('span', 'wb-engine-pill', 'plyfs v0.5.0');
     leftHead.appendChild(verTag);
     leftPane.appendChild(leftHead);
 
