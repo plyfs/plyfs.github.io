@@ -23,12 +23,12 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "PlyFS",
-    "softwareVersion": "0.5.2",
+    "softwareVersion": "0.5.3",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows, Linux, macOS",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://plyfs.github.io/",
-    "downloadUrl": "https://github.com/plyfs/plyfs/releases/tag/v0.5.2",
+    "downloadUrl": "https://github.com/plyfs/plyfs/releases/tag/v0.5.3",
     "description": "Cross-platform pure-MIT VFS, remote HTTP ZIP mounting, Python & drop-in C99 FUSE3 SDK, and self-healing PLYSLAB3 ECC CowGit AI sandboxes."
   }
   </script>
@@ -55,7 +55,7 @@
           <img class="brand-icon" src="favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.2</span>
+        <span class="nav-ver">v0.5.3</span>
       </div>
       <nav class="nav-links" aria-label="Primary">
         <a href="#stories"><span data-en>Use Cases</span><span data-zh>场景</span></a>
@@ -73,8 +73,8 @@
 
   <main class="wrap">
     <section class="hero-home">
-      <a class="announce-pill" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2">
-        <span class="announce-badge">v0.5.2</span>
+      <a class="announce-pill" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3">
+        <span class="announce-badge">v0.5.3</span>
         <span data-en>PLYSLAB3 self-healing ECC, env snapshots, and drop-in libfuse3</span>
         <span data-zh>PLYSLAB3 自愈纠错、env 依赖镜像与零改码 FUSE3 已发布</span>
       </a>
@@ -88,9 +88,9 @@
       </p>
 
       <div class="cta-row">
-        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2">
-          <span data-en>Download v0.5.2 for Windows (.exe)</span>
-          <span data-zh>下载 Windows v0.5.2 安装包 (.exe)</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3">
+          <span data-en>Download v0.5.3 for Windows (.exe)</span>
+          <span data-zh>下载 Windows v0.5.3 安装包 (.exe)</span>
         </a>
         <a class="btn" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener">
           <span data-en>View source on GitHub</span>
@@ -118,7 +118,7 @@
           <div class="wb-tabs">
             <span class="wb-tab active"><span data-en>Interactive Mount Workbench</span><span data-zh>交互式挂载演示台</span></span>
           </div>
-          <span class="wb-mode-note"><code>plyfs v0.5.2</code></span>
+          <span class="wb-mode-note"><code>plyfs v0.5.3</code></span>
         </div>
         <div class="wb-body">
           <div class="wb-pane">
@@ -294,7 +294,7 @@ with plyfs.mount(HelloFS(), "M:"):
               <span data-en>Quickstart recipes &amp; all package managers (.exe, .deb, .rpm, .apk, Scoop, Homebrew)</span>
               <span data-zh>全平台快速上手与包管理器（PowerShell / Linux / macOS / Python / .deb / .rpm / .apk）</span>
             </span>
-            <span class="drawer-meta">v0.5.2</span>
+            <span class="drawer-meta">v0.5.3</span>
           </summary>
           <div class="drawer-body">
             <p class="muted" style="margin:0 0 12px; font-size:0.9rem;">
@@ -343,7 +343,7 @@ plyfs unmount C:\mnt\plyfs-demo</code></pre>
 
             <div class="os-pane" data-os-pane="linux">
               <div class="loop-box">
-                <pre data-en><code># 1. Install PlyFS v0.5.2 (auto-selects glibc or static musl build, SHA-256 verified)
+                <pre data-en><code># 1. Install PlyFS v0.5.3 (auto-selects glibc or static musl build, SHA-256 verified)
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -356,7 +356,7 @@ plyfs unmount /tmp/plyfs-demo
 
 # 3. Run an isolated FUSE3 PLYSLAB3 ECC sandbox inside any git repo
 cowgit run -- npm test</code></pre>
-                <pre data-zh><code># 1. 一键安装 PlyFS v0.5.2（自动选择 glibc 或全静态 musl 构建并校验 SHA-256）
+                <pre data-zh><code># 1. 一键安装 PlyFS v0.5.3（自动选择 glibc 或全静态 musl 构建并校验 SHA-256）
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -375,7 +375,7 @@ cowgit run -- npm test</code></pre>
 
             <div class="os-pane" data-os-pane="mac">
               <div class="loop-box">
-                <pre data-en><code># 1. Install PlyFS v0.5.2 Universal (arm64 + x86_64, zero Homebrew runtime deps)
+                <pre data-en><code># 1. Install PlyFS v0.5.3 Universal (arm64 + x86_64, zero Homebrew runtime deps)
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 # Or via Homebrew: brew install plyfs/tap/plyfs
@@ -388,7 +388,7 @@ plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 
 # 3. Instant native APFS clonefile(2) CowGit sandbox &amp; 14-tool MCP server
 cowgit run -- pytest</code></pre>
-                <pre data-zh><code># 1. 一键安装 PlyFS v0.5.2 Universal（arm64 + x86_64，零 Homebrew 运行时依赖）
+                <pre data-zh><code># 1. 一键安装 PlyFS v0.5.3 Universal（arm64 + x86_64，零 Homebrew 运行时依赖）
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 # 或通过 Homebrew 安装：brew install plyfs/tap/plyfs
@@ -406,7 +406,7 @@ cowgit run -- pytest</code></pre>
             </div>
 
             <div class="os-pane" data-os-pane="py">
-              <p class="muted" style="margin:0 0 8px; font-size:0.86rem;"><span data-en>Install from the repository via <code>pip install ./bindings/python</code> alongside the PlyFS v0.5 SDK library (PyPI wheels coming with v0.5.2 GA).</span><span data-zh>配合 PlyFS v0.5 SDK 动态库，可通过 <code>pip install ./bindings/python</code> 安装使用（PyPI 预编译 wheel 将随 v0.5.2 正式版发布）。</span></p>
+              <p class="muted" style="margin:0 0 8px; font-size:0.86rem;"><span data-en>Install from the repository via <code>pip install ./bindings/python</code> alongside the PlyFS v0.5 SDK library (PyPI wheels coming with v0.5.3 GA).</span><span data-zh>配合 PlyFS v0.5 SDK 动态库，可通过 <code>pip install ./bindings/python</code> 安装使用（PyPI 预编译 wheel 将随 v0.5.3 正式版发布）。</span></p>
               <div class="loop-box">
                 <pre data-en><code>import plyfs
 
@@ -441,9 +441,9 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
                 <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket &amp;&amp; scoop install plyfs">Scoop</button>
                 <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="linux" data-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux / macOS</button>
                 <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="mac" data-cmd="brew install plyfs/tap/plyfs">Homebrew</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apt install ./plyfs_0.5.2_amd64.deb">.deb</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo dnf install ./plyfs-0.5.2-1.x86_64.rpm">.rpm</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apk add --allow-untrusted ./plyfs-0.5.2-x86_64.apk">.apk</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apt install ./plyfs_0.5.3_amd64.deb">.deb</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo dnf install ./plyfs-0.5.3-1.x86_64.rpm">.rpm</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="sudo apk add --allow-untrusted ./plyfs-0.5.3-x86_64.apk">.apk</button>
                 <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build">From Source</button>
               </div>
               <div class="cmd-box is-inline">
@@ -529,7 +529,7 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
                 <thead>
                   <tr>
                     <th><span data-en>Platform</span><span data-zh>平台</span></th>
-                    <th><span data-en>Scope (v0.5.2)</span><span data-zh>包含能力（v0.5.2）</span></th>
+                    <th><span data-en>Scope (v0.5.3)</span><span data-zh>包含能力（v0.5.3）</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -579,9 +579,9 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
         <span data-zh>纯 MIT 核心，开源免费，跨 Windows、Linux 与 macOS。</span>
       </p>
       <div class="cta-row">
-        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2">
-          <span data-en>Download v0.5.2 for Windows (.exe)</span>
-          <span data-zh>下载 Windows v0.5.2 安装包 (.exe)</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3">
+          <span data-en>Download v0.5.3 for Windows (.exe)</span>
+          <span data-zh>下载 Windows v0.5.3 安装包 (.exe)</span>
         </a>
         <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener">
           <span data-en>&#9733; Star on GitHub</span>
@@ -604,7 +604,7 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
         <a href="sshfs/">SSHFS</a>
         <a href="agents/"><span data-en>CowGit</span><span data-zh>AI 沙盒</span></a>
         <a href="windows-fuse/">FUSE SDK</a>
-        <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2"><span data-en>Releases</span><span data-zh>发行包</span></a>
+        <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3"><span data-en>Releases</span><span data-zh>发行包</span></a>
         <a href="https://github.com/plyfs/plyfs/discussions"><span data-en>Discussions</span><span data-zh>讨论区</span></a>
         <a href="https://github.com/plyfs/plyfs">GitHub</a>
       </div>

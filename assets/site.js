@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var PLYFS_VER = '0.5.2';
+  var PLYFS_VER = '0.5.3';
   var langBtn = document.getElementById('langBtn');
   var mobileLangBtn = null;
 
@@ -112,23 +112,23 @@
   var dlAssets = {
     win: {
       url: 'https://github.com/plyfs/plyfs/releases/download/v' + PLYFS_VER + '/plyfs-setup-' + PLYFS_VER + '-x64.exe',
-      en: 'Download v0.5.2 for Windows (.exe)',
-      zh: '下载 Windows v0.5.2 安装包 (.exe)'
+      en: 'Download v0.5.3 for Windows (.exe)',
+      zh: '下载 Windows v0.5.3 安装包 (.exe)'
     },
     linux: {
       url: 'https://github.com/plyfs/plyfs/releases/download/v' + PLYFS_VER + '/plyfs-linux-mit-' + PLYFS_VER + '-x86_64-static.tar.gz',
-      en: 'Download v0.5.2 for Linux x86_64 (.tar.gz)',
-      zh: '下载 Linux x86_64 v0.5.2 (.tar.gz)'
+      en: 'Download v0.5.3 for Linux x86_64 (.tar.gz)',
+      zh: '下载 Linux x86_64 v0.5.3 (.tar.gz)'
     },
     mac: {
       url: 'https://github.com/plyfs/plyfs/releases/download/v' + PLYFS_VER + '/plyfs-macos-mit-' + PLYFS_VER + '-universal.tar.gz',
-      en: 'Download v0.5.2 for macOS Universal (.tar.gz)',
-      zh: '下载 macOS Universal v0.5.2 (.tar.gz)'
+      en: 'Download v0.5.3 for macOS Universal (.tar.gz)',
+      zh: '下载 macOS Universal v0.5.3 (.tar.gz)'
     },
     mobile: {
       url: 'https://github.com/plyfs/plyfs/releases/tag/v' + PLYFS_VER,
-      en: 'View v0.5.2 Desktop Releases (Win / Linux / macOS)',
-      zh: '查看 v0.5.2 全平台安装包（Win / Linux / macOS）'
+      en: 'View v0.5.3 Desktop Releases (Win / Linux / macOS)',
+      zh: '查看 v0.5.3 全平台安装包（Win / Linux / macOS）'
     }
   };
 

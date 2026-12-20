@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string] $Version = $(if (-not [string]::IsNullOrWhiteSpace($env:PLYFS_VERSION)) { $env:PLYFS_VERSION } else { '0.5.2' }),
+    [string] $Version = $(if (-not [string]::IsNullOrWhiteSpace($env:PLYFS_VERSION)) { $env:PLYFS_VERSION } else { '0.5.3' }),
     [string] $InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:PLYFS_INSTALL_DIR)) { $env:PLYFS_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'PlyFS' }),
     [string] $RepoOwner = $(if (-not [string]::IsNullOrWhiteSpace($env:PLYFS_REPO_OWNER)) { $env:PLYFS_REPO_OWNER } else { 'plyfs' }),
     [string] $RepoName = $(if (-not [string]::IsNullOrWhiteSpace($env:PLYFS_REPO_NAME)) { $env:PLYFS_REPO_NAME } else { 'plyfs' }),
@@ -260,7 +260,7 @@ try {
     Write-Host "  plyfs mount <image-or-directory> <mount-dir> --direct"
     if (-not $WithGplPlugins) {
         Write-Host ""
-        Write-Host "Tip: For full desktop setup (UAC global install, Explorer menu, Dokany 2 driver & DwarFS/NTFS/Ext4 GPL plugins):"
+        Write-Host "Tip: Need --cow/--rw mounts, WinFsp 2.2 / Dokany 2 drivers, or DwarFS/NTFS/writable-Ext4 plugins? Upgrade to Full-GPL Desktop:"
         Write-Host "  irm https://plyfs.github.io/install-full.ps1 | iex"
     }
 } finally {
