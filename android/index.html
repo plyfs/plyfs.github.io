@@ -222,7 +222,7 @@
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
             <pre data-en><code># 1. Install Pure-MIT PlyFS CLI (no UAC / no third-party driver needed)
-irm https://plyfs.github.io/install.ps1 | iex
+curl.exe -fLO https://plyfs.github.io/install.ps1 &amp;&amp; powershell -File .\install.ps1
 
 # 2. Verify environment &amp; inspect dynamic partitions inside super.img
 plyfs doctor
@@ -233,7 +233,7 @@ plyfs inspect super.img
 # 3. Mount partition #1 directly (press Ctrl+C to unmount cleanly)
 plyfs mount -d super.img#part=1 C:\mnt\android</code></pre>
             <pre data-zh><code># 1. 一键安装纯 MIT PlyFS CLI（免管理员权限、免装第三方驱动）
-irm https://plyfs.github.io/install.ps1 | iex
+curl.exe -fLO https://plyfs.github.io/install.ps1 &amp;&amp; powershell -File .\install.ps1
 
 # 2. 环境自检，并直接探测 super.img 内部动态分区结构
 plyfs doctor

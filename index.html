@@ -100,11 +100,11 @@
 
       <div class="hero-install" aria-label="One-line install command">
         <div class="hero-install-tabs" role="tablist">
-          <button class="hi-tab active" type="button" role="tab" aria-selected="true" data-hi-os="win" data-hi-cmd="irm https://plyfs.github.io/install-full.ps1 | iex">Windows</button>
+          <button class="hi-tab active" type="button" role="tab" aria-selected="true" data-hi-os="win" data-hi-cmd="curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe">Windows</button>
           <button class="hi-tab" type="button" role="tab" aria-selected="false" data-hi-os="posix" data-hi-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux / macOS</button>
         </div>
         <div class="hero-install-cmd">
-          <code id="heroInstallCmd">irm https://plyfs.github.io/install-full.ps1 | iex</code>
+          <code id="heroInstallCmd">curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe</code>
           <button class="copy-btn" id="heroCopyBtn" type="button">Copy</button>
         </div>
         <a class="hero-install-more" href="#quickstart">
@@ -218,7 +218,7 @@ plyfs mount demo.qcow2#part=1 M: --cow ./delta</code></pre>
           <ul class="story-list">
             <li><span data-en>Dual-Slot Superblock, RS(255,223) footer ECC, and RAID-6 P+Q silent page healing</span><span data-zh>双槽超级块 + RS(255,223) + RAID-6 P+Q 静默修复 1–2 个损坏数据页</span></li>
             <li><span data-en>Built-in maintenance: cowgit slab verify/compact and driver-free offline salvage</span><span data-zh>内置 slab verify / compact 运维与免驱离线 salvage 数据抢救</span></li>
-            <li><span data-en>14-tool MCP server ready for Claude Code, Cursor, Codex, and Windsurf</span><span data-zh>内置 14 工具 MCP Server，一键接入 Claude Code / Cursor / Codex</span></li>
+            <li><span data-en>19-tool MCP server ready for Claude Code, Cursor, Codex, and Windsurf</span><span data-zh>内置 19 工具 MCP Server，一键接入 Claude Code / Cursor / Codex</span></li>
           </ul>
           <div class="story-links">
             <a class="is-primary-link" href="agents/"><span data-en>Explore CowGit &amp; MCP</span><span data-zh>查看 CowGit 与 MCP 教程</span></a>
@@ -314,7 +314,7 @@ with plyfs.mount(HelloFS(), "M:"):
             <div class="os-pane active" data-os-pane="win">
               <div class="loop-box">
                 <pre data-en><code># 1. Install PlyFS Full Desktop (WinFsp 2.2 + GPL plugins + Settings UI + Explorer menu)
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. Check environment &amp; probe the 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample over HTTP Range
 plyfs doctor
@@ -326,7 +326,7 @@ plyfs mount -d demo.qcow2#part=1 C:\mnt\plyfs-demo
 Get-Content C:\mnt\plyfs-demo\HELLO.TXT
 plyfs unmount C:\mnt\plyfs-demo</code></pre>
                 <pre data-zh><code># 1. 一键安装 PlyFS 完整桌面版（WinFsp 2.2 + GPL 插件 + 原生设置界面 + 右键菜单）
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. 环境自检，并通过 HTTP Range 远程探测 14 KB 示例镜像
 plyfs doctor
@@ -386,7 +386,7 @@ plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 
-# 3. Instant native APFS clonefile(2) CowGit sandbox &amp; 14-tool MCP server
+# 3. Instant native APFS clonefile(2) CowGit sandbox &amp; 19-tool MCP server
 cowgit run -- pytest</code></pre>
                 <pre data-zh><code># 1. 一键安装 PlyFS v0.5.4 Universal（arm64 + x86_64，零 Homebrew 运行时依赖）
 curl -fsSL https://plyfs.github.io/install.sh | sh
@@ -399,7 +399,7 @@ plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 
-# 3. 启动原生 APFS clonefile(2) CowGit 沙盒与 14 工具 MCP Server
+# 3. 启动原生 APFS clonefile(2) CowGit 沙盒与 19 工具 MCP Server
 cowgit run -- pytest</code></pre>
                 <button class="copy-btn" type="button" data-copy>Copy</button>
               </div>
@@ -436,8 +436,8 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
 
             <div style="margin-top:16px;">
               <div class="tabs" id="installTabs" role="tablist">
-                <button class="tab active" type="button" role="tab" aria-selected="true" data-os-hint="win" data-cmd="irm https://plyfs.github.io/install-full.ps1 | iex">Windows Full</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="irm https://plyfs.github.io/install.ps1 | iex">Windows CLI (Pure MIT)</button>
+                <button class="tab active" type="button" role="tab" aria-selected="true" data-os-hint="win" data-cmd="curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe">Windows Full</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="curl.exe -fLO https://plyfs.github.io/install.ps1 &amp;&amp; powershell -File .\install.ps1">Windows CLI (Pure MIT)</button>
                 <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="scoop bucket add plyfs https://github.com/plyfs/scoop-bucket &amp;&amp; scoop install plyfs">Scoop</button>
                 <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="linux" data-cmd="curl -fsSL https://plyfs.github.io/install.sh | sh">Linux / macOS</button>
                 <button class="tab" type="button" role="tab" aria-selected="false" data-os-hint="mac" data-cmd="brew install plyfs/tap/plyfs">Homebrew</button>
@@ -447,7 +447,7 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
                 <button class="tab" type="button" role="tab" aria-selected="false" data-cmd="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build">From Source</button>
               </div>
               <div class="cmd-box is-inline">
-                <code id="installCmd">irm https://plyfs.github.io/install-full.ps1 | iex</code>
+                <code id="installCmd">curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe</code>
                 <button class="copy-btn" id="copyBtn" type="button">Copy</button>
               </div>
             </div>
@@ -535,7 +535,7 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
                 <tbody>
                   <tr>
                     <td><strong>Windows x64</strong></td>
-                    <td><span data-en>Setup wizard, Native Settings UI, Explorer right-click mount, WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS priority, PLYSLAB3 CowGit + 14-tool MCP, Python &amp; C99/C11 SDK.</span><span data-zh>安装向导、原生设置界面、资源管理器右键直挂、WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS 自动调度、PLYSLAB3 CowGit + 14 工具 MCP、Python 与 C99/C11 SDK。</span></td>
+                    <td><span data-en>Setup wizard, Native Settings UI, Explorer right-click mount, WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS priority, PLYSLAB3 CowGit + 19-tool MCP, Python &amp; C99/C11 SDK.</span><span data-zh>安装向导、原生设置界面、资源管理器右键直挂、WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS 自动调度、PLYSLAB3 CowGit + 19 工具 MCP、Python 与 C99/C11 SDK。</span></td>
                   </tr>
                   <tr>
                     <td><strong>Linux (x64 / arm64)</strong></td>
@@ -543,7 +543,7 @@ with plyfs.mount(zip_url, "M:", cache="sparse", cow="./save_delta"):
                   </tr>
                   <tr>
                     <td><strong>macOS 13+ (Universal)</strong></td>
-                    <td><span data-en>Self-contained arm64 + x86_64 binary (zero Homebrew runtime deps), native APFS clonefile CowGit + 14-tool MCP, zero-FUSE CLI, loopback NFSv3 SDK, and libplyfs.dylib.</span><span data-zh>独立 arm64 + x86_64 通用包（零 Homebrew 运行时依赖）、原生 APFS clonefile CowGit + 14 工具 MCP、免 FUSE CLI、loopback NFSv3 SDK 与 libplyfs.dylib。</span></td>
+                    <td><span data-en>Self-contained arm64 + x86_64 binary (zero Homebrew runtime deps), native APFS clonefile CowGit + 19-tool MCP, zero-FUSE CLI, loopback NFSv3 SDK, and libplyfs.dylib.</span><span data-zh>独立 arm64 + x86_64 通用包（零 Homebrew 运行时依赖）、原生 APFS clonefile CowGit + 19 工具 MCP、免 FUSE CLI、loopback NFSv3 SDK 与 libplyfs.dylib。</span></td>
                   </tr>
                 </tbody>
               </table>

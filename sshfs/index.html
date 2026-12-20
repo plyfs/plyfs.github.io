@@ -221,7 +221,7 @@
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
             <pre data-en><code># 1. Install PlyFS (Full Desktop with WinFsp 2.2, or use install.ps1 for driverless ProjFS)
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. Mount remote SFTP directory onto drive X: (read-only by default; Ctrl+C to unmount)
 plyfs sshfs user@host:/var/www X:
@@ -230,7 +230,7 @@ plyfs sshfs user@host:/var/www X:
 plyfs sshfs --rw user@host:/var/www X:
 plyfs sshfs -f projfs user@host:/var/www X:</code></pre>
             <pre data-zh><code># 1. 一键安装 PlyFS（完整桌面版含 WinFsp 2.2；只需免驱只读可用 install.ps1）
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. 将远程 SFTP 目录直接挂为 X: 盘（默认安全只读，按 Ctrl+C 干净卸载）
 plyfs sshfs user@host:/var/www X:

@@ -225,7 +225,7 @@
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
             <pre data-en><code># 1. Install PlyFS v0.5.4 Full Desktop (includes CowGit + WinFsp 2.2)
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. Verify CoW engine &amp; try an ephemeral PLYSLAB3 sandbox inside any Git repo
 cowgit doctor
@@ -240,13 +240,13 @@ cowgit slab verify agent-a
 cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
             <pre data-zh><code># 1. 一键安装 PlyFS v0.5.4 完整桌面版（内置 CowGit 与 WinFsp 2.2）
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. 体检 CoW 引擎，并在任意 Git 仓库内跑一次退出即焚 PLYSLAB3 沙盒
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. 持久化沙盒（快照/一键回滚）、ECC 校验与在线压缩、14 工具 MCP 自动注册
+# 3. 持久化沙盒（快照/一键回滚）、ECC 校验与在线压缩、19 工具 MCP 自动注册
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
@@ -283,7 +283,7 @@ export PATH="$HOME/.local/bin:$PATH"
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. 持久化沙盒、快照回滚、ECC 校验压缩与 14 工具 MCP 自动注册
+# 3. 持久化沙盒、快照回滚、ECC 校验压缩与 19 工具 MCP 自动注册
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor

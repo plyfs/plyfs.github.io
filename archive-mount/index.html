@@ -228,7 +228,7 @@
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
             <pre data-en><code># 1. Install PlyFS v0.5.4 Full Desktop (or use install.ps1 for pure-MIT driverless CLI)
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. Inspect our live 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample over HTTP Range without downloading the entire image
 plyfs inspect --allow-remote https://plyfs.github.io/assets/demo-qcow2-iso.qcow2
@@ -239,7 +239,7 @@ plyfs mount $zipUrl C:\mnt\zip --cow C:\mnt\cow --http-cache sparse
 irm https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
 plyfs mount -d demo.qcow2#part=1 C:\mnt\demo</code></pre>
             <pre data-zh><code># 1. 一键安装 PlyFS v0.5.4 完整桌面版（纯 MIT 免驱 CLI 可用 install.ps1）
-irm https://plyfs.github.io/install-full.ps1 | iex
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
 
 # 2. 通过 HTTP Range 按需探测 14 KB 示例镜像（QCOW2 -&gt; GPT -&gt; ISO9660）
 plyfs inspect --allow-remote https://plyfs.github.io/assets/demo-qcow2-iso.qcow2
