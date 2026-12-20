@@ -295,8 +295,8 @@
           tagEn: 'virtual',
           tagZh: '动态生成',
           tagType: '',
-          previewEn: '{\n  "sdk": "plyfs 0.5.3",\n  "abi": "UTF-8 C11",\n  "cache": "CachedPosixFsOps LRU",\n  "frontends": ["WinFsp 2.2", "ProjFS", "FUSE3"]\n}',
-          previewZh: '{\n  "sdk": "plyfs 0.5.3",\n  "abi": "UTF-8 C11",\n  "cache": "CachedPosixFsOps LRU",\n  "frontends": ["WinFsp 2.2", "ProjFS", "FUSE3"]\n}'
+          previewEn: '{\n  "sdk": "plyfs 0.5.4",\n  "abi": "UTF-8 C11",\n  "cache": "CachedPosixFsOps LRU",\n  "frontends": ["WinFsp 2.2", "ProjFS", "FUSE3"]\n}',
+          previewZh: '{\n  "sdk": "plyfs 0.5.4",\n  "abi": "UTF-8 C11",\n  "cache": "CachedPosixFsOps LRU",\n  "frontends": ["WinFsp 2.2", "ProjFS", "FUSE3"]\n}'
         }
       ],
       actions: ['read-py-hello', 'read-py-json', 'toggle-mount', 'replay']
@@ -422,8 +422,8 @@
           tagEn: 'pkg-config',
           tagZh: 'pkg-config',
           tagType: '',
-          previewEn: 'Name: fuse3\nDescription: PlyFS drop-in FUSE3 / libfuse3 compatible SDK\nVersion: 3.16.2-plyfs-0.5.3\nLibs: -L${libdir} -lplyfs-sdk',
-          previewZh: 'Name: fuse3\nDescription: PlyFS drop-in FUSE3 / libfuse3 兼容层\nVersion: 3.16.2-plyfs-0.5.3\nLibs: -L${libdir} -lplyfs-sdk'
+          previewEn: 'Name: fuse3\nDescription: PlyFS drop-in FUSE3 / libfuse3 compatible SDK\nVersion: 3.16.2-plyfs-0.5.4\nLibs: -L${libdir} -lplyfs-sdk',
+          previewZh: 'Name: fuse3\nDescription: PlyFS drop-in FUSE3 / libfuse3 兼容层\nVersion: 3.16.2-plyfs-0.5.4\nLibs: -L${libdir} -lplyfs-sdk'
         }
       ],
       actions: ['fuse-target', 'read-f3-hello', 'toggle-mount', 'replay']
@@ -703,7 +703,7 @@
     if (key === 'read-py-json') {
       state.selectedId = 'py-runtime';
       state.extraLines.push({ type: 'cmd', prompt: '$', text: 'cat M:/runtime.json' });
-      state.extraLines.push({ type: 'line', cls: 'ln-code', text: '{"sdk": "plyfs 0.5.3", "abi": "UTF-8 C11", "cache": "CachedPosixFsOps LRU"}' });
+      state.extraLines.push({ type: 'line', cls: 'ln-code', text: '{"sdk": "plyfs 0.5.4", "abi": "UTF-8 C11", "cache": "CachedPosixFsOps LRU"}' });
       renderBody();
       return;
     }
@@ -1121,7 +1121,7 @@
     leftLabel.setAttribute('data-wb-left-title', '1');
     leftTitle.appendChild(leftLabel);
     leftHead.appendChild(leftTitle);
-    var verTag = el('span', 'wb-engine-pill', 'plyfs v0.5.3');
+    var verTag = el('span', 'wb-engine-pill', 'plyfs v0.5.4');
     leftHead.appendChild(verTag);
     leftPane.appendChild(leftHead);
 
