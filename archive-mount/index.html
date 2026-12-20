@@ -185,7 +185,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.2</span>
+        <span class="nav-ver">v0.5.3</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -205,7 +205,7 @@
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Ready in v0.5.2</span>
+      <span class="status-tag">Ready in v0.5.3</span>
       <h1>
         <span data-en>Zero-Temp-Disk Cascading Mount for Archives &amp; Disk Images</span>
         <span data-zh>压缩包与虚拟机磁盘镜像零临时盘级联直挂</span>
@@ -227,7 +227,7 @@
       <div class="cmd-stack">
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.2 Full Desktop (or use install.ps1 for pure-MIT driverless CLI)
+            <pre data-en><code># 1. Install PlyFS v0.5.3 Full Desktop (or use install.ps1 for pure-MIT driverless CLI)
 irm https://plyfs.github.io/install-full.ps1 | iex
 
 # 2. Inspect our live 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample over HTTP Range without downloading the entire image
@@ -238,7 +238,7 @@ $zipUrl = Read-Host "HTTP(S) ZIP URL"
 plyfs mount $zipUrl C:\mnt\zip --cow C:\mnt\cow --http-cache sparse
 irm https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
 plyfs mount -d demo.qcow2#part=1 C:\mnt\demo</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.2 完整桌面版（纯 MIT 免驱 CLI 可用 install.ps1）
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.3 完整桌面版（纯 MIT 免驱 CLI 可用 install.ps1）
 irm https://plyfs.github.io/install-full.ps1 | iex
 
 # 2. 通过 HTTP Range 按需探测 14 KB 示例镜像（QCOW2 -&gt; GPT -&gt; ISO9660）
@@ -254,7 +254,7 @@ plyfs mount -d demo.qcow2#part=1 C:\mnt\demo</code></pre>
         </div>
         <div class="os-pane" data-os-pane="linux">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.2 (auto-selects glibc or zero-.so static musl)
+            <pre data-en><code># 1. Install PlyFS v0.5.3 (auto-selects glibc or zero-.so static musl)
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -263,7 +263,7 @@ curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow
 plyfs inspect /tmp/demo.qcow2
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 plyfs mount /tmp/demo.qcow2 /tmp/plyfs-demo &amp;&amp; ls -la /tmp/plyfs-demo</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.2（自动选择 glibc 或全静态 musl 构建）
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.3（自动选择 glibc 或全静态 musl 构建）
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -301,12 +301,12 @@ plyfs cat /tmp/demo.qcow2 /HELLO.TXT</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2">
-          <span data-en>Download v0.5.2 for Windows (.exe)</span>
-          <span data-zh>一键下载 Windows v0.5.2 安装包 (.exe)</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3">
+          <span data-en>Download v0.5.3 for Windows (.exe)</span>
+          <span data-zh>一键下载 Windows v0.5.3 安装包 (.exe)</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2">
-          <span data-en>All v0.5.2 Assets &amp; SHA-256</span>
+        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3">
+          <span data-en>All v0.5.3 Assets &amp; SHA-256</span>
           <span data-zh>全部版本与校验和</span>
         </a>
         <a class="btn" href="https://github.com/plyfs/plyfs/discussions/6">
@@ -315,8 +315,8 @@ plyfs cat /tmp/demo.qcow2 /HELLO.TXT</code></pre>
         </a>
       </div>
       <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
-        <span data-en>Offline or terminal blocked from <code>plyfs.github.io</code>? Download <code>plyfs-setup-0.5.2-x64.exe</code>, portable <code>.zip</code>, or Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2">GitHub Releases</a>. Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
-        <span data-zh>如国内终端无法直连 <code>plyfs.github.io</code> 或需离线安装，请直接通过浏览器打开 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.2">GitHub Releases</a> 下载 <code>plyfs-setup-0.5.2-x64.exe</code> 安装向导、便携版 <code>.zip</code> 或 Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> 离线包。Linux / macOS 一键脚本：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-en>Offline or terminal blocked from <code>plyfs.github.io</code>? Download <code>plyfs-setup-0.5.3-x64.exe</code>, portable <code>.zip</code>, or Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3">GitHub Releases</a>. Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-zh>如国内终端无法直连 <code>plyfs.github.io</code> 或需离线安装，请直接通过浏览器打开 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.3">GitHub Releases</a> 下载 <code>plyfs-setup-0.5.3-x64.exe</code> 安装向导、便携版 <code>.zip</code> 或 Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> 离线包。Linux / macOS 一键脚本：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
       </p>
     </section>
 
