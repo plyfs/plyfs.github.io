@@ -1,0 +1,67 @@
+name: Sync Signed PlyFS Update Manifests
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag in plyfs/plyfs (leave empty for latest)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-plyfs-updates
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch signed manifests from plyfs/plyfs release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p updates tmp-manifests
+          if [[ -n "$TAG_INPUT" ]]; then
+            TAG="$TAG_INPUT"
+          else
+            TAG="$(gh release list -R plyfs/plyfs --limit 1 --json tagName --jq '.[0].tagName')"
+          fi
+          if [[ -z "$TAG" ]]; then
+            echo "No releases found in plyfs/plyfs."
+            exit 0
+          fi
+          echo "Checking plyfs/plyfs release: $TAG"
+          gh release download "$TAG" -R plyfs/plyfs \
+            --pattern "stable-*.json" \
+            --pattern "stable-*.json.sig" \
+            --pattern "beta-*.json" \
+            --pattern "beta-*.json.sig" \
+            --dir tmp-manifests || true
+          shopt -s nullglob
+          FILES=(tmp-manifests/*.json tmp-manifests/*.json.sig)
+          if [[ ${#FILES[@]} -eq 0 ]]; then
+            echo "Release $TAG does not contain signed update manifests yet; nothing to sync."
+            exit 0
+          fi
+          cp -f "${FILES[@]}" updates/
+          rm -rf tmp-manifests
+      - name: Commit and push updated manifests (if changed)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates/
+          if git diff --cached --quiet; then
+            echo "updates/ is already up to date."
+            exit 0
+          fi
+          git commit -m "updates: sync signed plyfs update manifests"
+          git push origin main
