@@ -1,4 +1,4 @@
-name: Sync Signed PlyFS Update Manifests
+name: Sync Signed PlyFS Update Manifests & Installers
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch signed manifests from plyfs/plyfs release
+      - name: Fetch signed manifests and sync installer versions from plyfs/plyfs release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_INPUT: ${{ inputs.tag }}
@@ -38,7 +38,9 @@ jobs:
             echo "No releases found in plyfs/plyfs."
             exit 0
           fi
-          echo "Checking plyfs/plyfs release: $TAG"
+          VER="${TAG#v}"
+          echo "Checking plyfs/plyfs release: $TAG (version $VER)"
+
           gh release download "$TAG" -R plyfs/plyfs \
             --pattern "stable-*.json" \
             --pattern "stable-*.json.sig" \
@@ -47,21 +49,41 @@ jobs:
             --dir tmp-manifests || true
           shopt -s nullglob
           FILES=(tmp-manifests/*.json tmp-manifests/*.json.sig)
-          if [[ ${#FILES[@]} -eq 0 ]]; then
-            echo "Release $TAG does not contain signed update manifests yet; nothing to sync."
-            exit 0
+          if [[ ${#FILES[@]} -gt 0 ]]; then
+            cp -f "${FILES[@]}" updates/
+          else
+            echo "Release $TAG does not contain signed update manifests yet."
           fi
-          cp -f "${FILES[@]}" updates/
           rm -rf tmp-manifests
-      - name: Commit and push updated manifests (if changed)
+
+          python3 - "$VER" <<'PY'
+          import pathlib, re, sys
+          ver = sys.argv[1]
+          if not re.match(r'^[0-9]+\.[0-9]+\.[0-9]+', ver):
+              sys.exit(0)
+          for fname in ("install.sh", "install.ps1", "install-full.ps1"):
+              p = pathlib.Path(fname)
+              if not p.exists():
+                  continue
+              s = p.read_text(encoding="utf-8")
+              if fname == "install.sh":
+                  s = re.sub(r'VERSION="\$\{PLYFS_VERSION:-[0-9]+\.[0-9]+\.[0-9]+[^"]*\}"', f'VERSION="${{PLYFS_VERSION:-{ver}}}"', s)
+                  s = re.sub(r'PLYFS_VERSION=[0-9]+\.[0-9]+\.[0-9]+', f'PLYFS_VERSION={ver}', s)
+                  s = re.sub(r'--version [0-9]+\.[0-9]+\.[0-9]+', f'--version {ver}', s)
+                  s = re.sub(r'\(default: [0-9]+\.[0-9]+\.[0-9]+\)', f'(default: {ver})', s)
+              else:
+                  s = re.sub(r"else \{ '[0-9]+\.[0-9]+\.[0-9]+[^']*' \}", f"else {{ '{ver}' }}", s)
+              p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit and push updated manifests & installers (if changed)
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add updates/
+          git add updates/ install.sh install.ps1 install-full.ps1
           if git diff --cached --quiet; then
-            echo "updates/ is already up to date."
+            echo "updates/ and installers are already up to date."
             exit 0
           fi
-          git commit -m "updates: sync signed plyfs update manifests"
+          git commit -m "chore: sync signed plyfs update manifests and installer versions"
           git push origin main
